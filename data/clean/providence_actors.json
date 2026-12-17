@@ -1,65 +1,196 @@
 {
   "waterbody": "Woonasquatucket + Providence River (WaterFire)",
   "note": "Hand-entered starter layer. Organizations and public roles only. Every row is marked unverified until someone checks it against a primary source. Add named individuals only for public officials in their official role, or with consent.",
+  "legend": {
+    "fill": {
+      "label": "Water role",
+      "key": "type",
+      "items": [
+        {
+          "value": "regulator",
+          "label": "Regulators",
+          "color": "blue"
+        },
+        {
+          "value": "permit_holder",
+          "label": "Permit holders",
+          "color": "orange"
+        },
+        {
+          "value": "partner",
+          "label": "Partners & hosts",
+          "color": "teal"
+        },
+        {
+          "value": "innovator",
+          "label": "Innovators",
+          "color": "green"
+        },
+        {
+          "value": "advocate",
+          "label": "Advocates",
+          "color": "pink"
+        },
+        {
+          "value": "research",
+          "label": "Research",
+          "color": "violet"
+        },
+        {
+          "value": "funder",
+          "label": "Funders",
+          "color": "outline"
+        },
+        {
+          "value": "monitor",
+          "label": "Monitoring organizations",
+          "color": "text",
+          "mark": "crosshair"
+        }
+      ]
+    },
+    "outline": {
+      "label": "Deployment",
+      "key": "deployment_role",
+      "items": [
+        {
+          "value": "node_lead",
+          "label": "Node lead",
+          "ring": "solid"
+        },
+        {
+          "value": "government_partner",
+          "label": "Government partner",
+          "ring": "solid"
+        },
+        {
+          "value": "permits",
+          "label": "Permits",
+          "ring": "solid"
+        },
+        {
+          "value": "community_volunteers",
+          "label": "Community volunteers",
+          "ring": "dashed"
+        },
+        {
+          "value": "agro_waste_partner",
+          "label": "Agro waste partner",
+          "ring": "dashed"
+        },
+        {
+          "value": "educational_partner",
+          "label": "Educational partner",
+          "ring": "double"
+        },
+        {
+          "value": null,
+          "label": "No deployment role",
+          "ring": "none"
+        }
+      ]
+    },
+    "links": {
+      "key": "relationship",
+      "solid": [
+        "regulates",
+        "permits",
+        "oversees",
+        "discharges_into"
+      ],
+      "solidLabel": "Legal authority over the water",
+      "dashedLabel": "Working relationship"
+    },
+    "fields": [
+      {
+        "label": "Relationship",
+        "key": "relationship"
+      },
+      {
+        "label": "How",
+        "key": "instrument"
+      },
+      {
+        "label": "Sites",
+        "key": "sites"
+      },
+      {
+        "label": "Name",
+        "key": "nameNote"
+      },
+      {
+        "label": "Source",
+        "key": "source"
+      },
+      {
+        "label": "Status",
+        "key": "verified",
+        "values": {
+          "true": "Verified",
+          "false": "Unverified"
+        }
+      }
+    ]
+  },
   "actors": [
-    {"id": "ridem-owr", "name": "RI Dept of Environmental Management, Office of Water Resources", "type": "regulator",
+    {"id": "ridem-owr", "name": "RI Dept of Environmental Management, Office of Water Resources", "short_name": "RIDEM", "type": "regulator",
      "relationship": "regulates", "instrument": "RIPDES discharge permits (Clean Water Act sec. 402, state-delegated); impaired waters list (sec. 303(d))",
      "source": "General knowledge of RI water regulation; BIOPOD has contacts here", "verified": false, "deployment_role": "government_partner"},
-    {"id": "crmc", "name": "RI Coastal Resources Management Council", "type": "regulator",
+    {"id": "crmc", "name": "RI Coastal Resources Management Council", "short_name": "CRMC", "type": "regulator",
      "relationship": "permits", "instrument": "Assents for structures in tidal waters (Providence River is tidal)",
      "source": "General knowledge; confirm whether floating units need an assent", "verified": false, "deployment_role": null},
-    {"id": "usace", "name": "US Army Corps of Engineers, New England District", "type": "regulator",
+    {"id": "usace", "name": "US Army Corps of Engineers, New England District", "short_name": "USACE", "type": "regulator",
      "relationship": "permits", "instrument": "Rivers and Harbors Act sec. 10 / Clean Water Act sec. 404 permits for structures or fill in navigable waters",
      "source": "General knowledge; confirm applicability to floating modules", "verified": false, "deployment_role": null},
-    {"id": "epa-r1", "name": "US EPA Region 1", "type": "regulator",
+    {"id": "epa-r1", "name": "US EPA Region 1", "short_name": "EPA Region 1", "type": "regulator",
      "relationship": "oversees", "instrument": "Approves state impaired waters lists and cleanup plans (TMDLs); oversees delegated permits",
      "source": "General knowledge", "verified": false, "deployment_role": null},
-    {"id": "nbc", "name": "Narragansett Bay Commission", "type": "permit_holder",
+    {"id": "nbc", "name": "Narragansett Bay Commission", "short_name": "NBC", "type": "permit_holder",
      "relationship": "discharges_into", "instrument": "Operates Providence-area sewage treatment and combined sewer overflow outfalls under RIPDES permits",
      "source": "General knowledge; pipeline will confirm outfalls via EPA ECHO", "verified": false, "deployment_role": null},
-    {"id": "pvd-city", "name": "City of Providence (Public Works stormwater; Parks)", "type": "permit_holder",
+    {"id": "pvd-city", "name": "City of Providence (Public Works stormwater; Parks)", "short_name": "City of Providence", "type": "permit_holder",
      "relationship": "discharges_into", "instrument": "Municipal stormwater (MS4) permit; owns riverfront parks",
      "source": "General knowledge; BIOPOD has parks contacts", "verified": false, "deployment_role": "government_partner"},
-    {"id": "waterfire", "name": "WaterFire Providence", "type": "partner",
+    {"id": "waterfire", "name": "WaterFire Providence", "short_name": "WaterFire", "type": "partner",
      "relationship": "hosts", "instrument": "Deployment host site and public engagement partner",
      "source": "BIOPOD deployment records", "verified": false, "deployment_role": "community_volunteers"},
-    {"id": "sic", "name": "Stormwater Innovation Center (Roger Williams Park)", "type": "innovator",
+    {"id": "sic", "name": "Stormwater Innovation Center (Roger Williams Park)", "short_name": "Stormwater Innovation Center", "type": "innovator",
      "relationship": "collaborates", "instrument": "Demonstration and testing of green stormwater infrastructure",
      "source": "BIOPOD contacts", "verified": false, "deployment_role": "community_volunteers"},
-    {"id": "wrwc", "name": "Woonasquatucket River Watershed Council", "type": "advocate",
+    {"id": "wrwc", "name": "Woonasquatucket River Watershed Council", "short_name": "WRWC", "type": "advocate",
      "relationship": "advocates_for", "instrument": "Watershed restoration, greenway, community programs",
      "source": "General knowledge; check Water Quality Portal for its monitoring sites", "verified": false, "deployment_role": null},
-    {"id": "savethebay", "name": "Save The Bay", "type": "advocate",
+    {"id": "savethebay", "name": "Save The Bay", "short_name": "Save The Bay", "type": "advocate",
      "relationship": "advocates_for", "instrument": "Narragansett Bay advocacy, monitoring and volunteer programs",
      "source": "General knowledge", "verified": false, "deployment_role": "community_volunteers"},
-    {"id": "brown", "name": "Brown University lab partner", "type": "research",
+    {"id": "brown", "name": "Brown University lab partner", "short_name": "Brown University", "type": "research",
      "relationship": "researches", "instrument": "Lab analysis of plant and water samples (nutrients, heavy metals)",
      "source": "BIOPOD deployment records", "verified": false, "deployment_role": null},
-    {"id": "ssif", "name": "SSIF (Somerson Sustainability Innovation Fund)", "type": "funder",
+    {"id": "ssif", "name": "SSIF (Somerson Sustainability Innovation Fund)", "short_name": "SSIF", "type": "funder",
      "relationship": "funds", "instrument": "Funding for BIOPOD",
      "source": "BIOPOD records", "verified": true, "deployment_role": null},
-    {"id": "terra-carta", "name": "Terra Carta Design Lab", "type": "funder",
+    {"id": "terra-carta", "name": "Terra Carta Design Lab", "short_name": "Terra Carta", "type": "funder",
      "relationship": "funds", "instrument": "Funding for BIOPOD",
      "source": "BIOPOD records", "verified": true, "deployment_role": null},
-    {"id": "smi", "name": "Sustainable Markets Initiative", "type": "funder",
+    {"id": "smi", "name": "Sustainable Markets Initiative", "short_name": "Sustainable Markets", "type": "funder",
      "relationship": "funds", "instrument": "Funding for BIOPOD",
      "source": "BIOPOD records", "verified": true, "deployment_role": null},
-    {"id": "rwp-conservancy", "name": "Roger Williams Park Conservancy", "type": "advocate",
+    {"id": "rwp-conservancy", "name": "Roger Williams Park Conservancy", "short_name": "RWP Conservancy", "type": "advocate",
      "relationship": "collaborates", "instrument": "Partner in BIOPOD Providence deployment",
      "source": "BIOPOD Providence partner list", "verified": true, "deployment_role": "community_volunteers"},
-    {"id": "audubon-ri", "name": "Audubon Society of Rhode Island", "type": "advocate",
+    {"id": "audubon-ri", "name": "Audubon Society of Rhode Island", "short_name": "Audubon RI", "type": "advocate",
      "relationship": "collaborates", "instrument": "Partner in BIOPOD Providence deployment",
      "source": "BIOPOD Providence partner list", "verified": true, "deployment_role": "community_volunteers"},
-    {"id": "bloom-ri", "name": "Bloom Rhode Island", "type": "partner",
+    {"id": "bloom-ri", "name": "Bloom Rhode Island", "short_name": "Bloom RI", "type": "partner",
      "relationship": "collaborates", "instrument": "Partner in BIOPOD Providence deployment",
      "source": "BIOPOD Providence partner list", "verified": true, "deployment_role": "agro_waste_partner"},
-    {"id": "risd", "name": "RISD", "type": "research",
+    {"id": "risd", "name": "RISD", "short_name": "RISD", "type": "research",
      "relationship": "collaborates", "instrument": "Partner in BIOPOD Providence deployment",
      "source": "BIOPOD Providence partner list", "verified": true, "deployment_role": "educational_partner"},
-    {"id": "risd-nature-lab", "name": "Edna W. Lawrence Nature Lab (RISD)", "type": "research",
+    {"id": "risd-nature-lab", "name": "Edna W. Lawrence Nature Lab (RISD)", "short_name": "Nature Lab", "type": "research",
      "relationship": "collaborates", "instrument": "Partner in BIOPOD Providence deployment",
      "source": "BIOPOD Providence partner list", "verified": true, "deployment_role": "educational_partner"},
-    {"id": "betterworld", "name": "BetterWorld by Design", "type": "partner",
+    {"id": "betterworld", "name": "BetterWorld by Design", "short_name": "BetterWorld", "type": "partner",
      "relationship": "collaborates", "instrument": "Partner in BIOPOD Providence deployment",
      "source": "BIOPOD Providence partner list", "verified": true, "deployment_role": "educational_partner"}
   ]

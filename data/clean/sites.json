@@ -7,6 +7,24 @@
         -71.4118,
         41.8273
       ]
+    },
+    {
+      "slug": "st-inez-panaji",
+      "name": "St. Inez Creek, Panaji",
+      "focus": [
+        73.81702,
+        15.48924
+      ],
+      "approximate": true
+    },
+    {
+      "slug": "chorao-khazan",
+      "name": "Chorao Khazan, Chorao",
+      "focus": [
+        73.87778,
+        15.54731
+      ],
+      "approximate": true
     }
   ]
 }

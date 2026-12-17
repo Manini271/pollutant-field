@@ -1,0 +1,407 @@
+{
+  "waterbody": "Chorao Khazan, Chorao",
+  "noun": "stakeholders",
+  "note": "Built by scripts/build_goa.py from the Biopods stakeholder register. Locations are approximate; stakeholders sit on the ring, which is not geographic.",
+  "disclaimer": "Working map. Roles are proposed.",
+  "legend": {
+    "fill": {
+      "label": "Group",
+      "key": "group",
+      "items": [
+        {
+          "value": "Blue",
+          "label": "Programme / research",
+          "color": "blue",
+          "title": "Programme leadership / research / manufacturing"
+        },
+        {
+          "value": "Teal",
+          "label": "Municipal",
+          "color": "teal",
+          "title": "St. Inez / municipal deployment"
+        },
+        {
+          "value": "Green",
+          "label": "Community / landholders",
+          "color": "green",
+          "title": "Chorao / landholders / community"
+        },
+        {
+          "value": "Purple",
+          "label": "Ecology / education",
+          "color": "violet",
+          "title": "Ecology / biodiversity / education"
+        },
+        {
+          "value": "Gold",
+          "label": "Regulatory",
+          "color": "orange",
+          "title": "Regulatory / conditional authority"
+        },
+        {
+          "value": "Grey",
+          "label": "Implementation",
+          "color": "outline",
+          "title": "Implementation / operations"
+        }
+      ]
+    },
+    "outline": {
+      "label": "Priority",
+      "key": "priority_level",
+      "textKey": "priority",
+      "items": [
+        {
+          "value": "essential",
+          "label": "Essential",
+          "ring": "thick",
+          "title": "Core dependency for proposed deployment"
+        },
+        {
+          "value": "high",
+          "label": "High or medium",
+          "ring": "solid",
+          "title": "High: Important contributor. Medium shares this ring."
+        },
+        {
+          "value": "conditional",
+          "label": "Conditional",
+          "ring": "dashed",
+          "title": "Only if triggered by site / activity / jurisdiction"
+        },
+        {
+          "value": "optional",
+          "label": "Optional",
+          "ring": "dotted",
+          "title": "Potential collaboration"
+        },
+        {
+          "value": null,
+          "label": "No priority given",
+          "ring": "none"
+        }
+      ]
+    },
+    "fields": [
+      {
+        "label": "Contact",
+        "key": "contact",
+        "tip": true
+      },
+      {
+        "label": "Group",
+        "key": "sector"
+      },
+      {
+        "label": "Role",
+        "key": "role"
+      },
+      {
+        "label": "Type",
+        "key": "stakeholder_type"
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "biopods-core-team",
+      "name": "Biopods Core Team",
+      "short_name": "Biopods Core Team",
+      "contact": "Core project team",
+      "group": "Blue",
+      "sector": "Programme leadership",
+      "role": "Overall project leadership; workplan; coordination; technical integration; procurement coordination; reporting; O&M framework.",
+      "stakeholder_type": "Project lead",
+      "priority": "Essential",
+      "priority_level": "essential"
+    },
+    {
+      "id": "goa-university-guru",
+      "name": "Goa University – GURU",
+      "short_name": "Goa University",
+      "contact": "Dr. Sandeep Garg",
+      "group": "Blue",
+      "sector": "Research & technology",
+      "role": "Laboratory preparation, research coordination and mycocomposite prototyping.",
+      "stakeholder_type": "Research partner",
+      "priority": "High",
+      "priority_level": "high"
+    },
+    {
+      "id": "dr-sandeep-garg",
+      "name": "Dr. Sandeep Garg",
+      "short_name": "Dr. Sandeep Garg",
+      "contact": "Named academic contact",
+      "group": "Blue",
+      "sector": "Research & technology",
+      "role": "Scientific / technical coordination for laboratory preparation and prototyping.",
+      "stakeholder_type": "Individual expert",
+      "priority": "High",
+      "priority_level": "high"
+    },
+    {
+      "id": "fungamental-co",
+      "name": "Fungamental Co.",
+      "short_name": "Fungamental Co.",
+      "contact": "Company",
+      "group": "Blue",
+      "sector": "Manufacturing",
+      "role": "Mycocomposite manufacturing / production support; quality and production coordination.",
+      "stakeholder_type": "Manufacturing partner",
+      "priority": "High",
+      "priority_level": "high"
+    },
+    {
+      "id": "goa-state-pollution-control-board-gspcb",
+      "name": "Goa State Pollution Control Board (GSPCB)",
+      "short_name": "GSPCB",
+      "contact": "Relevant regional / technical officer",
+      "group": "Gold",
+      "sector": "Environmental regulator",
+      "role": "Regulatory inputs, review of water-quality context and monitoring coordination. Laboratory testing may be separately commissioned.",
+      "stakeholder_type": "Regulator",
+      "priority": "High",
+      "priority_level": "high"
+    },
+    {
+      "id": "water-resources-department-wrd",
+      "name": "Water Resources Department (WRD)",
+      "short_name": "WRD",
+      "contact": "Relevant divisional officer",
+      "group": "Gold",
+      "sector": "Water infrastructure",
+      "role": "Hydraulic / water-management inputs; assess effects on sluices, bunds, water levels, drainage or water movement.",
+      "stakeholder_type": "Government department",
+      "priority": "High at Chorao",
+      "priority_level": "high"
+    },
+    {
+      "id": "chorao-village-panchayat",
+      "name": "Chorao Village Panchayat",
+      "short_name": "Chorao Village Panchayat",
+      "contact": "Sarpanch / Secretary / designated representative",
+      "group": "Green",
+      "sector": "Local government",
+      "role": "Local coordination, community interface and support for deployment activities within village jurisdiction.",
+      "stakeholder_type": "Local authority",
+      "priority": "Essential",
+      "priority_level": "essential"
+    },
+    {
+      "id": "khazan-leaseholders-tenants",
+      "name": "Khazan leaseholders / tenants",
+      "short_name": "Khazan leaseholders",
+      "contact": "Names to be confirmed",
+      "group": "Green",
+      "sector": "Landholders / access",
+      "role": "Consent to access and use the specific deployment footprint; participation; agree access and maintenance arrangements.",
+      "stakeholder_type": "Land / site stakeholders",
+      "priority": "Essential",
+      "priority_level": "essential"
+    },
+    {
+      "id": "khazan-tenants-association-mano-management-group",
+      "name": "Khazan tenants' association / mano management group",
+      "short_name": "Khazan tenants' association",
+      "contact": "Entity / office-bearers to be confirmed",
+      "group": "Green",
+      "sector": "Khazan management",
+      "role": "Coordinate traditional khazan operations, bund and sluice management, access and timing of work.",
+      "stakeholder_type": "Community / site management",
+      "priority": "Essential if mano affected",
+      "priority_level": "conditional"
+    },
+    {
+      "id": "directorate-of-agriculture-soil-conservation-division",
+      "name": "Directorate of Agriculture – Soil Conservation Division",
+      "short_name": "Agriculture Directorate",
+      "contact": "Relevant technical officer",
+      "group": "Gold",
+      "sector": "Agriculture / conservation",
+      "role": "Technical input on khazan bunds, soil conservation and any proposed bank / bund intervention.",
+      "stakeholder_type": "Government technical department",
+      "priority": "Conditional",
+      "priority_level": "conditional"
+    },
+    {
+      "id": "goa-state-wetland-authority-gswa",
+      "name": "Goa State Wetland Authority (GSWA)",
+      "short_name": "GSWA",
+      "contact": "Relevant authority",
+      "group": "Gold",
+      "sector": "Wetland authority",
+      "role": "Determine wetland status, applicable restrictions and whether proposed activity needs review / approval.",
+      "stakeholder_type": "Statutory / regulatory body",
+      "priority": "Conditional",
+      "priority_level": "conditional"
+    },
+    {
+      "id": "goa-coastal-zone-management-authority-gczma",
+      "name": "Goa Coastal Zone Management Authority (GCZMA)",
+      "short_name": "GCZMA",
+      "contact": "Relevant authority",
+      "group": "Gold",
+      "sector": "Coastal authority",
+      "role": "Determine CRZ applicability based on mapped coastal zone, site and proposed activity.",
+      "stakeholder_type": "Statutory / regulatory body",
+      "priority": "Conditional",
+      "priority_level": "conditional"
+    },
+    {
+      "id": "mamlatdar-tiswadi",
+      "name": "Mamlatdar, Tiswadi",
+      "short_name": "Mamlatdar",
+      "contact": "Relevant office",
+      "group": "Gold",
+      "sector": "Land administration",
+      "role": "Land / tenancy record and administrative clarification where needed.",
+      "stakeholder_type": "Government administration",
+      "priority": "Conditional",
+      "priority_level": "conditional"
+    },
+    {
+      "id": "goa-biodiversity-board-local-biodiversity-management-committ",
+      "name": "Goa Biodiversity Board / local Biodiversity Management Committee",
+      "short_name": "Biodiversity Board",
+      "contact": "Relevant board / local BMC",
+      "group": "Purple",
+      "sector": "Biodiversity",
+      "role": "Biodiversity inputs, local ecological documentation and community biodiversity interface.",
+      "stakeholder_type": "Biodiversity institution",
+      "priority": "High",
+      "priority_level": "high"
+    },
+    {
+      "id": "goa-forest-department",
+      "name": "Goa Forest Department",
+      "short_name": "Forest Department",
+      "contact": "Relevant range / divisional officer",
+      "group": "Gold",
+      "sector": "Wildlife / habitat",
+      "role": "Consult where mangroves, wildlife habitat, protected areas or forest jurisdiction may be affected.",
+      "stakeholder_type": "Government department",
+      "priority": "Conditional",
+      "priority_level": "conditional"
+    },
+    {
+      "id": "katrina-fernandez",
+      "name": "Katrina Fernandez",
+      "short_name": "Katrina Fernandez",
+      "contact": "Biologist / conservationist",
+      "group": "Purple",
+      "sector": "Ecology / conservation",
+      "role": "Local ecological guidance, conservation context, community mobilisation and participation in planting / deployment.",
+      "stakeholder_type": "Individual expert / local partner",
+      "priority": "High",
+      "priority_level": "high"
+    },
+    {
+      "id": "recognised-environmental-laboratory",
+      "name": "Recognised environmental laboratory",
+      "short_name": "Testing laboratory",
+      "contact": "Laboratory to be selected",
+      "group": "Blue",
+      "sector": "Water-quality testing",
+      "role": "Baseline and post-deployment sampling / analysis under agreed parameters and QA/QC protocol.",
+      "stakeholder_type": "Technical service provider",
+      "priority": "Essential",
+      "priority_level": "essential"
+    },
+    {
+      "id": "st-bartholomew-s-school-chorao",
+      "name": "St. Bartholomew's School, Chorao",
+      "short_name": "St. Bartholomew's School",
+      "contact": "School leadership / teacher coordinator",
+      "group": "Purple",
+      "sector": "Education",
+      "role": "Conservation education, supervised student participation and planting / awareness activities.",
+      "stakeholder_type": "Education partner",
+      "priority": "High",
+      "priority_level": "high"
+    },
+    {
+      "id": "other-chorao-schools",
+      "name": "Other Chorao schools",
+      "short_name": "Other Chorao schools",
+      "contact": "School contacts to be identified",
+      "group": "Purple",
+      "sector": "Education",
+      "role": "Environmental education and supervised community participation.",
+      "stakeholder_type": "Education partner",
+      "priority": "Medium",
+      "priority_level": "high"
+    },
+    {
+      "id": "chorao-residents-volunteers",
+      "name": "Chorao residents / volunteers",
+      "short_name": "Chorao residents",
+      "contact": "Local coordinators to be identified",
+      "group": "Green",
+      "sector": "Community",
+      "role": "Planting participation, local observations and community stewardship.",
+      "stakeholder_type": "Community",
+      "priority": "High",
+      "priority_level": "high"
+    },
+    {
+      "id": "local-fabricators-installation-contractors",
+      "name": "Local fabricators / installation contractors",
+      "short_name": "Fabricators",
+      "contact": "To be appointed",
+      "group": "Grey",
+      "sector": "Implementation",
+      "role": "Fabrication, anchoring, transport, installation and site reinstatement under approved design.",
+      "stakeholder_type": "Service provider",
+      "priority": "High",
+      "priority_level": "high"
+    },
+    {
+      "id": "native-wetland-plant-nursery-or-supplier",
+      "name": "Native / wetland plant nursery or supplier",
+      "short_name": "Plant nursery",
+      "contact": "To be selected",
+      "group": "Grey",
+      "sector": "Plant supply",
+      "role": "Supply appropriate plant species and quantities based on site screening and ecological advice.",
+      "stakeholder_type": "Supplier",
+      "priority": "High",
+      "priority_level": "high"
+    },
+    {
+      "id": "local-site-maintenance-representatives",
+      "name": "Local site maintenance representatives",
+      "short_name": "Site maintenance",
+      "contact": "To be identified per site",
+      "group": "Grey",
+      "sector": "Operations",
+      "role": "Routine inspection, plant care, debris checks, reporting and escalation after installation.",
+      "stakeholder_type": "O&M partner",
+      "priority": "Essential",
+      "priority_level": "essential"
+    },
+    {
+      "id": "icar-central-coastal-agricultural-research-institute-icar-cc",
+      "name": "ICAR–Central Coastal Agricultural Research Institute (ICAR-CCARI)",
+      "short_name": "ICAR-CCARI",
+      "contact": "Potential institutional partner",
+      "group": "Blue",
+      "sector": "Research / knowledge partner",
+      "role": "Potential coastal agriculture, salinity, khazan and wetland research input; exploratory partnership only.",
+      "stakeholder_type": "Potential research partner",
+      "priority": "Optional",
+      "priority_level": "optional"
+    },
+    {
+      "id": "world-resources-institute-india-wri-india",
+      "name": "World Resources Institute India (WRI India)",
+      "short_name": "WRI India",
+      "contact": "Potential knowledge partner",
+      "group": "Blue",
+      "sector": "Knowledge partner",
+      "role": "Potential knowledge exchange on urban water systems and nature-based solutions.",
+      "stakeholder_type": "Potential knowledge partner",
+      "priority": "Optional",
+      "priority_level": "optional"
+    }
+  ]
+}

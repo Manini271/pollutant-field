@@ -1,0 +1,347 @@
+{
+  "waterbody": "St. Inez Creek, Panaji",
+  "noun": "stakeholders",
+  "note": "Built by scripts/build_goa.py from the Biopods stakeholder register. Locations are approximate; stakeholders sit on the ring, which is not geographic.",
+  "disclaimer": "Working map. Roles are proposed.",
+  "legend": {
+    "fill": {
+      "label": "Group",
+      "key": "group",
+      "items": [
+        {
+          "value": "Blue",
+          "label": "Programme / research",
+          "color": "blue",
+          "title": "Programme leadership / research / manufacturing"
+        },
+        {
+          "value": "Teal",
+          "label": "Municipal",
+          "color": "teal",
+          "title": "St. Inez / municipal deployment"
+        },
+        {
+          "value": "Green",
+          "label": "Community / landholders",
+          "color": "green",
+          "title": "Chorao / landholders / community"
+        },
+        {
+          "value": "Purple",
+          "label": "Ecology / education",
+          "color": "violet",
+          "title": "Ecology / biodiversity / education"
+        },
+        {
+          "value": "Gold",
+          "label": "Regulatory",
+          "color": "orange",
+          "title": "Regulatory / conditional authority"
+        },
+        {
+          "value": "Grey",
+          "label": "Implementation",
+          "color": "outline",
+          "title": "Implementation / operations"
+        }
+      ]
+    },
+    "outline": {
+      "label": "Priority",
+      "key": "priority_level",
+      "textKey": "priority",
+      "items": [
+        {
+          "value": "essential",
+          "label": "Essential",
+          "ring": "thick",
+          "title": "Core dependency for proposed deployment"
+        },
+        {
+          "value": "high",
+          "label": "High or medium",
+          "ring": "solid",
+          "title": "High: Important contributor. Medium shares this ring."
+        },
+        {
+          "value": "conditional",
+          "label": "Conditional",
+          "ring": "dashed",
+          "title": "Only if triggered by site / activity / jurisdiction"
+        },
+        {
+          "value": "optional",
+          "label": "Optional",
+          "ring": "dotted",
+          "title": "Potential collaboration"
+        },
+        {
+          "value": null,
+          "label": "No priority given",
+          "ring": "none"
+        }
+      ]
+    },
+    "fields": [
+      {
+        "label": "Contact",
+        "key": "contact",
+        "tip": true
+      },
+      {
+        "label": "Group",
+        "key": "sector"
+      },
+      {
+        "label": "Role",
+        "key": "role"
+      },
+      {
+        "label": "Type",
+        "key": "stakeholder_type"
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "biopods-core-team",
+      "name": "Biopods Core Team",
+      "short_name": "Biopods Core Team",
+      "contact": "Core project team",
+      "group": "Blue",
+      "sector": "Programme leadership",
+      "role": "Overall project leadership; workplan; coordination; technical integration; procurement coordination; reporting; O&M framework.",
+      "stakeholder_type": "Project lead",
+      "priority": "Essential",
+      "priority_level": "essential"
+    },
+    {
+      "id": "goa-university-guru",
+      "name": "Goa University – GURU",
+      "short_name": "Goa University",
+      "contact": "Dr. Sandeep Garg",
+      "group": "Blue",
+      "sector": "Research & technology",
+      "role": "Laboratory preparation, research coordination and mycocomposite prototyping.",
+      "stakeholder_type": "Research partner",
+      "priority": "High",
+      "priority_level": "high"
+    },
+    {
+      "id": "dr-sandeep-garg",
+      "name": "Dr. Sandeep Garg",
+      "short_name": "Dr. Sandeep Garg",
+      "contact": "Named academic contact",
+      "group": "Blue",
+      "sector": "Research & technology",
+      "role": "Scientific / technical coordination for laboratory preparation and prototyping.",
+      "stakeholder_type": "Individual expert",
+      "priority": "High",
+      "priority_level": "high"
+    },
+    {
+      "id": "fungamental-co",
+      "name": "Fungamental Co.",
+      "short_name": "Fungamental Co.",
+      "contact": "Company",
+      "group": "Blue",
+      "sector": "Manufacturing",
+      "role": "Mycocomposite manufacturing / production support; quality and production coordination.",
+      "stakeholder_type": "Manufacturing partner",
+      "priority": "High",
+      "priority_level": "high"
+    },
+    {
+      "id": "corporation-of-the-city-of-panaji-ccp",
+      "name": "Corporation of the City of Panaji (CCP)",
+      "short_name": "CCP",
+      "contact": "Municipal authority",
+      "group": "Teal",
+      "sector": "Municipal / project authority",
+      "role": "Site access / project authorisation, procurement or tender route, coordination of municipal assets and deployment supervision.",
+      "stakeholder_type": "Public authority",
+      "priority": "Essential",
+      "priority_level": "essential"
+    },
+    {
+      "id": "municipal-commissioner",
+      "name": "Municipal Commissioner",
+      "short_name": "Municipal Commissioner",
+      "contact": "CCP",
+      "group": "Teal",
+      "sector": "Municipal leadership",
+      "role": "Administrative coordination, approvals and procurement oversight within delegated authority.",
+      "stakeholder_type": "Public authority",
+      "priority": "Essential",
+      "priority_level": "essential"
+    },
+    {
+      "id": "office-of-the-mayor",
+      "name": "Office of the Mayor",
+      "short_name": "Office of the Mayor",
+      "contact": "CCP",
+      "group": "Teal",
+      "sector": "Municipal leadership",
+      "role": "Institutional support, civic coordination and public engagement.",
+      "stakeholder_type": "Public authority",
+      "priority": "High",
+      "priority_level": "high"
+    },
+    {
+      "id": "ccp-engineering-works-department",
+      "name": "CCP Engineering / Works Department",
+      "short_name": "CCP Engineering",
+      "contact": "Relevant engineering officer",
+      "group": "Teal",
+      "sector": "Municipal engineering",
+      "role": "Site inspection, engineering review, installation supervision and maintenance coordination.",
+      "stakeholder_type": "Technical authority",
+      "priority": "Essential",
+      "priority_level": "essential"
+    },
+    {
+      "id": "goa-state-pollution-control-board-gspcb",
+      "name": "Goa State Pollution Control Board (GSPCB)",
+      "short_name": "GSPCB",
+      "contact": "Relevant regional / technical officer",
+      "group": "Gold",
+      "sector": "Environmental regulator",
+      "role": "Regulatory inputs, review of water-quality context and monitoring coordination. Laboratory testing may be separately commissioned.",
+      "stakeholder_type": "Regulator",
+      "priority": "High",
+      "priority_level": "high"
+    },
+    {
+      "id": "imagine-panaji-smart-city-development-ltd-ipscdl",
+      "name": "Imagine Panaji Smart City Development Ltd. (IPSCDL)",
+      "short_name": "IPSCDL",
+      "contact": "Relevant project team",
+      "group": "Teal",
+      "sector": "Urban infrastructure",
+      "role": "Coordinate with existing creek works, assets and planned urban infrastructure where interfaces exist.",
+      "stakeholder_type": "Project / infrastructure agency",
+      "priority": "Medium",
+      "priority_level": "high"
+    },
+    {
+      "id": "greater-panaji-planning-and-development-authority-gppda",
+      "name": "Greater Panaji Planning and Development Authority (GPPDA)",
+      "short_name": "GPPDA",
+      "contact": "Relevant planning officer",
+      "group": "Gold",
+      "sector": "Planning authority",
+      "role": "Planning / land-use input where the site or proposed works fall within its jurisdiction and require development permission.",
+      "stakeholder_type": "Statutory planning authority",
+      "priority": "Conditional",
+      "priority_level": "conditional"
+    },
+    {
+      "id": "water-resources-department-wrd",
+      "name": "Water Resources Department (WRD)",
+      "short_name": "WRD",
+      "contact": "Relevant divisional officer",
+      "group": "Gold",
+      "sector": "Water infrastructure",
+      "role": "Hydraulic / water-management inputs; assess effects on sluices, bunds, water levels, drainage or water movement.",
+      "stakeholder_type": "Government department",
+      "priority": "High at Chorao",
+      "priority_level": "conditional"
+    },
+    {
+      "id": "goa-coastal-zone-management-authority-gczma",
+      "name": "Goa Coastal Zone Management Authority (GCZMA)",
+      "short_name": "GCZMA",
+      "contact": "Relevant authority",
+      "group": "Gold",
+      "sector": "Coastal authority",
+      "role": "Determine CRZ applicability based on mapped coastal zone, site and proposed activity.",
+      "stakeholder_type": "Statutory / regulatory body",
+      "priority": "Conditional",
+      "priority_level": "conditional"
+    },
+    {
+      "id": "goa-biodiversity-board-local-biodiversity-management-committ",
+      "name": "Goa Biodiversity Board / local Biodiversity Management Committee",
+      "short_name": "Biodiversity Board",
+      "contact": "Relevant board / local BMC",
+      "group": "Purple",
+      "sector": "Biodiversity",
+      "role": "Biodiversity inputs, local ecological documentation and community biodiversity interface.",
+      "stakeholder_type": "Biodiversity institution",
+      "priority": "High",
+      "priority_level": "high"
+    },
+    {
+      "id": "recognised-environmental-laboratory",
+      "name": "Recognised environmental laboratory",
+      "short_name": "Testing laboratory",
+      "contact": "Laboratory to be selected",
+      "group": "Blue",
+      "sector": "Water-quality testing",
+      "role": "Baseline and post-deployment sampling / analysis under agreed parameters and QA/QC protocol.",
+      "stakeholder_type": "Technical service provider",
+      "priority": "Essential",
+      "priority_level": "essential"
+    },
+    {
+      "id": "st-inez-residents-ward-representatives",
+      "name": "St. Inez residents / ward representatives",
+      "short_name": "St. Inez residents",
+      "contact": "Local representatives to be identified",
+      "group": "Green",
+      "sector": "Community",
+      "role": "Local communication, feedback and coordination around the municipal deployment.",
+      "stakeholder_type": "Community",
+      "priority": "Medium",
+      "priority_level": "high"
+    },
+    {
+      "id": "local-fabricators-installation-contractors",
+      "name": "Local fabricators / installation contractors",
+      "short_name": "Fabricators",
+      "contact": "To be appointed",
+      "group": "Grey",
+      "sector": "Implementation",
+      "role": "Fabrication, anchoring, transport, installation and site reinstatement under approved design.",
+      "stakeholder_type": "Service provider",
+      "priority": "High",
+      "priority_level": "high"
+    },
+    {
+      "id": "native-wetland-plant-nursery-or-supplier",
+      "name": "Native / wetland plant nursery or supplier",
+      "short_name": "Plant nursery",
+      "contact": "To be selected",
+      "group": "Grey",
+      "sector": "Plant supply",
+      "role": "Supply appropriate plant species and quantities based on site screening and ecological advice.",
+      "stakeholder_type": "Supplier",
+      "priority": "High",
+      "priority_level": "high"
+    },
+    {
+      "id": "local-site-maintenance-representatives",
+      "name": "Local site maintenance representatives",
+      "short_name": "Site maintenance",
+      "contact": "To be identified per site",
+      "group": "Grey",
+      "sector": "Operations",
+      "role": "Routine inspection, plant care, debris checks, reporting and escalation after installation.",
+      "stakeholder_type": "O&M partner",
+      "priority": "Essential",
+      "priority_level": "essential"
+    },
+    {
+      "id": "world-resources-institute-india-wri-india",
+      "name": "World Resources Institute India (WRI India)",
+      "short_name": "WRI India",
+      "contact": "Potential knowledge partner",
+      "group": "Blue",
+      "sector": "Knowledge partner",
+      "role": "Potential knowledge exchange on urban water systems and nature-based solutions.",
+      "stakeholder_type": "Potential knowledge partner",
+      "priority": "Optional",
+      "priority_level": "optional"
+    }
+  ]
+}

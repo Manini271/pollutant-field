@@ -6,186 +6,134 @@
 <title>Stakeholder Map</title>
 <link rel="stylesheet" href="../css/tokens.css">
 <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.css" rel="stylesheet">
-<style>
-:root {
-  --page: #ffffff; --panel: #ffffff; --panel-edge: rgba(19, 38, 45, 0.14); --ink: #13262d; --muted: #5b6e73; --rule: rgba(19, 38, 45, 0.14);
-  --regulator: #c98a0e; --permit_holder: #d23b40; --partner: #2d84c9; --innovator: #3f9a4c;
-  --advocate: #8b56c2; --research: #1f9a92; --funder: #6b6b6b; --monitor: #d6609b;
-  --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  color-scheme: light; box-sizing: border-box;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --page: #0b1215; --panel: rgba(14, 24, 28, 0.88); --panel-edge: transparent; --ink: #e7efed; --muted: #9db0b3; --rule: rgba(231, 239, 237, 0.14);
-    --regulator: #f2b134; --permit_holder: #ff6b6f; --partner: #5ec4ff; --innovator: #7ee08a;
-    --advocate: #c99bff; --research: #4dd8cf; --funder: #d8d8d8; --monitor: #f08cc0; color-scheme: dark;
-  }
-}
-*, *::before, *::after { box-sizing: inherit; }
-html, body { height: 100%; margin: 0; background: var(--page); font-family: var(--font); color: var(--ink); }
-#map { position: absolute; inset: 0; }
-
-.panel { position: absolute; top: 16px; left: 16px; bottom: 16px; width: 320px; background: var(--panel);
-  backdrop-filter: blur(10px); border: 1px solid var(--panel-edge); border-radius: 14px; padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
-h1 { font-size: 22px; font-weight: 700; line-height: 1.1; margin: 0; }
-.search { margin-top: 8px; }
-.search input { width: 100%; font: inherit; font-size: 13px; color: var(--ink); background: var(--panel); border: 1px solid var(--rule);
-  border-radius: 8px; padding: 7px 10px; }
-.search input::placeholder { color: var(--muted); }
-.search input:focus-visible { outline: 2px solid var(--partner); outline-offset: 1px; }
-.site-list { list-style: none; margin: 4px 0 0; padding: 3px; border: 1px solid var(--rule); border-radius: 8px; font-size: 13px; }
-.site-list li { padding: 6px 8px; border-radius: 5px; cursor: pointer; }
-.site-list li[aria-selected="true"] { background: var(--rule); }
-.search-msg { margin: 6px 0 0; font-size: 12px; line-height: 1.45; color: var(--ink); overflow-wrap: anywhere; }
-.search-msg code { font-size: 11.5px; }
-.credit { margin: 4px 0 0; font-size: 11px; color: var(--muted); }
-.credit a { color: inherit; }
-h2 { font-size: 12px; font-weight: 600; color: var(--muted); margin: 0 0 6px; text-transform: none; }
-.types { display: grid; gap: 4px; }
-.type { display: flex; align-items: center; gap: 8px; font-size: 13px; background: none; border: 0; padding: 3px 0;
-  color: var(--ink); cursor: pointer; text-align: left; font-family: inherit; }
-.type[aria-pressed="false"], .type:disabled { opacity: .35; }
-.type:disabled { cursor: default; }
-.sw { width: 11px; height: 11px; border-radius: 50%; flex: none; }
-.sw.none { width: 7px; height: 7px; margin: 0 2px; }
-.type svg, .card dd svg { flex: none; vertical-align: -1px; }
-.seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
-.seg button { background: none; border: 0; padding: 6px 4px; font: inherit; font-size: 12px; color: var(--ink); cursor: pointer; }
-.seg button + button { border-left: 1px solid var(--rule); }
-.seg button[aria-checked="true"] { background: var(--ink); color: var(--panel); }
-.count { margin-left: auto; color: var(--muted); font-size: 12px; }
-.lines { font-size: 12px; color: var(--muted); display: grid; gap: 4px; }
-.lines span { display: inline-block; width: 26px; border-top: 2px solid var(--ink); vertical-align: middle; margin-right: 6px; }
-.lines .dash { border-top-style: dashed; opacity: .7; }
-.lines div { display: flex; align-items: center; }
-.lines span, .lines i { flex: none; }
-.lines i { display: inline-block; width: 13px; height: 13px; border-radius: 50%; margin: 0 12px 0 7px; }
-.lines .msw { width: 9px; height: 9px; margin: 0 14px 0 9px; background: #fff; border: 2px solid #40e0ff; }
-.lines .fsw { border: 2px solid var(--ink); background: radial-gradient(circle, var(--ink) 0 2px, transparent 2.5px); }
-.lines .rsw { border: 1px solid var(--muted); opacity: .7; }
-.status { font-size: 12px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 10px; line-height: 1.45; }
-.status b { color: var(--ink); font-weight: 600; }
-
-.card { border-top: 1px solid var(--rule); padding-top: 12px; font-size: 13px; line-height: 1.45; }
-.card h3 { font-size: 17px; font-weight: 700; margin: 2px 0 6px; line-height: 1.2; }
-.card { min-width: 0; overflow-wrap: anywhere; }
-.card dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; margin: 0; }
-.card dt { color: var(--muted); overflow-wrap: normal; }
-.card dd { margin: 0; min-width: 0; }
-.badge { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid currentColor; }
-.unverified { color: var(--permit_holder); }
-.verified { color: var(--innovator); }
-
-.actor { background: none; border: 0; padding: 0; font: inherit; display: flex; align-items: center; gap: 6px; cursor: pointer; transform: translateY(-50%); }
-.actor .dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.4); flex: none; }
-.actor .lab { font-size: 12px; line-height: 1.25; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.9); width: max-content; max-width: 190px; text-align: left; }
-.actor.left { flex-direction: row-reverse; }
-.actor.left .lab { text-align: right; }
-.actor.dim { opacity: .2; }
-.actor .dot.none { width: 9px; height: 9px; border-width: 1.5px; }
-.actor .shape { flex: none; border-radius: 3px; filter: drop-shadow(0 0 1px rgba(0,0,0,.7)); }
-.actor.on .dot, .actor.on .shape { outline: 3px solid #fff; }
-.focus { position: relative; width: 24px; height: 24px; pointer-events: none; }
-.focus .ring { position: absolute; inset: 0; border-radius: 50%; border: 3px solid #fff; background: rgba(255,255,255,.2);
-  box-shadow: 0 0 0 1px rgba(0,0,0,.55), 0 0 12px rgba(0,0,0,.6); }
-.focus .ring::after { content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #fff; }
-.focus .lab { position: absolute; left: 31px; top: 50%; transform: translateY(-50%); font-size: 13px; font-weight: 700; color: #fff;
-  white-space: nowrap; text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.9); }
-button:focus-visible, a:focus-visible { outline: 2px solid var(--partner); outline-offset: 2px; }
-.nav { display: inline-block; margin-bottom: 6px; font-size: 13px; color: var(--muted); text-decoration: none; }
-.nav:hover { color: var(--ink); text-decoration: underline; }
-@media (max-width: 700px) { .panel { top: auto; height: 46vh; width: auto; right: 16px; } }
-</style>
+<link rel="stylesheet" href="../css/stakeholders.css">
 </head>
 <body>
-<div id="map"></div>
-<aside class="panel" aria-label="Actors">
-  <div>
-    <a class="nav" href="../index.html">← Pollutant Field</a>
-    <h1>Stakeholder Map</h1>
-    <div class="search">
+<div class="app">
+  <aside class="rail" aria-label="Stakeholder map controls">
+    <header class="masthead">
+      <a class="nav" href="../index.html">← Pollutant Field</a>
+      <h1>Stakeholder Map</h1>
+    </header>
+
+    <section class="group search" aria-labelledby="siteH">
+      <h2 id="siteH">Site</h2>
       <input id="siteSearch" type="search" role="combobox" aria-label="Search sites" aria-autocomplete="list"
         aria-expanded="false" aria-controls="siteList" autocomplete="off" spellcheck="false" placeholder="Loading…">
       <ul id="siteList" class="site-list" role="listbox" aria-label="Prepared sites" hidden></ul>
       <p id="searchMsg" class="search-msg" aria-live="polite" hidden></p>
-      <p class="credit">Place search by <a href="https://nominatim.openstreetmap.org/" target="_blank" rel="noopener">OpenStreetMap Nominatim</a></p>
-    </div>
-  </div>
-  <section><h2>Color by</h2>
-    <div class="seg" id="colorBy" role="radiogroup" aria-label="Color by">
-      <button role="radio" aria-checked="true" data-mode="water">Water role</button>
-      <button role="radio" aria-checked="false" data-mode="deploy">Deployment role</button>
-    </div>
-  </section>
-  <section><h2>Actors by role</h2><div class="types" id="types"></div></section>
-  <section class="lines">
-    <h2>Lines</h2>
-    <div><span></span>Legal authority over the water (regulates, permits, discharges)</div>
-    <div><span class="dash"></span>Working relationship (hosts, funds, collaborates, researches, advocates, monitors)</div>
-    <div><span style="border-color:#40e0ff"></span>River, from USGS data</div>
-    <div><i class="msw"></i>Monitoring sites (Water Quality Portal)</div>
-    <div><i class="fsw"></i>Deployment site</div>
-    <div><i class="rsw"></i>Actors on the ring have no fixed location; ring position is not geographic.</div>
-  </section>
-  <div id="card" class="card" hidden></div>
-  <p class="status" id="status"></p>
-</aside>
+      <p class="site-name" id="siteName"></p>
+      <p class="site-note" id="siteNote" hidden></p>
+    </section>
+
+    <section class="group" aria-labelledby="keyH">
+      <h2 id="keyH">Map key</h2>
+      <div class="lines" id="mapKey"></div>
+    </section>
+
+    <p class="disclaimer" id="disclaimer" hidden></p>
+  </aside>
+
+  <main class="field" id="field">
+    <div id="map"></div>
+    <div class="tip" id="tip" role="tooltip" hidden></div>
+    <footer class="foot">
+      <div class="legend-row" id="fillRow">
+        <span class="legend-label" id="fillLabel"></span>
+        <div class="legend" id="fillLegend" role="group"></div>
+      </div>
+      <div class="legend-row" id="outlineRow" hidden>
+        <span class="legend-label" id="outlineLabel"></span>
+        <div class="legend" id="outlineLegend" role="group"></div>
+      </div>
+    </footer>
+    <aside class="drawer" id="drawer" aria-label="Details" hidden>
+      <button class="close" id="close" type="button">Close</button>
+      <div id="drawerBody"></div>
+    </aside>
+  </main>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
 <script>
 (async () => {
-  const TYPES = {
-    regulator: "Regulators", permit_holder: "Permit holders", partner: "Partners & hosts",
-    innovator: "Innovators", advocate: "Advocates", research: "Research", funder: "Funders",
-    monitor: "Monitoring organizations"
-  };
-  const DROLES = {
-    node_lead: { label: "Node lead", shape: "square", color: "#e040e0" },
-    agro_waste_partner: { label: "Agro waste partner", shape: "circle", color: "#9a7040" },
-    community_volunteers: { label: "Community volunteers", shape: "triangle", color: "#f26a2e" },
-    government_partner: { label: "Government partner", shape: "star", color: "#3b7dd8" },
-    permits: { label: "Permits", shape: "diamond", color: "#6cf05a" },
-    educational_partner: { label: "Educational partner", shape: "hexagon", color: "#7b2ff7" },
-    none: { label: "No deployment role", shape: "dot", color: "#9aa3a5" }
-  };
-  const LEGAL = new Set(["regulates", "permits", "oversees", "discharges_into"]);
-  const css = getComputedStyle(document.documentElement);
-  const color = t => css.getPropertyValue("--" + t).trim() || "#999";
-
-  // two ways to color actors: by their role toward the water, or by their role in the deployment
-  const MODES = {
-    water:  { prop: "type",  key: a => a.type, order: Object.keys(TYPES), label: t => TYPES[t], color: t => color(t) },
-    deploy: { prop: "drole", key: a => a.deployment_role || "none", order: Object.keys(DROLES), label: t => DROLES[t].label, color: t => DROLES[t].color }
-  };
-  let mode = "water";
-
-  function shapeSVG(shape, fill, s, cls = "") {
-    const h = s / 2;
-    // regular polygon around the center; dy nudges top-heavy shapes down so they sit visually centered
-    const poly = (n, radii, dy = 0) => `<polygon points="${Array.from({ length: n }, (_, i) => {
-      const r = radii[i % radii.length], t = -Math.PI / 2 + (2 * Math.PI * i) / n;
-      return `${(h + r * Math.cos(t)).toFixed(2)},${(h + dy + r * Math.sin(t)).toFixed(2)}`;
-    }).join(" ")}"/>`;
-    const body = {
-      circle:   `<circle cx="${h}" cy="${h}" r="${h - 1.5}"/>`,
-      square:   `<rect x="1.5" y="1.5" width="${s - 3}" height="${s - 3}"/>`,
-      triangle: poly(3, [h - 0.5], s * 0.1),
-      diamond:  poly(4, [h - 1]),
-      hexagon:  poly(6, [h - 1]),
-      star:     poly(10, [h - 0.5, (h - 0.5) * 0.45], s * 0.04)
-    }[shape];
-    return `<svg class="${cls}" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" aria-hidden="true"><g fill="${fill}" stroke="#fff" stroke-width="${s > 14 ? 1.5 : 1}" stroke-linejoin="round">${body}</g></svg>`;
-  }
-  // small legend swatch for a category in either mode
-  function swatch(m, t) {
-    if (m === "water") return `<span class="sw" style="background:${color(t)}"></span>`;
-    const r = DROLES[t];
-    return r.shape === "dot" ? `<span class="sw none" style="background:${r.color}"></span>` : shapeSVG(r.shape, r.color, 12);
-  }
+  // Everything site-specific (categories, colors, ring styles, drawer fields) comes from the site's
+  // <slug>_actors.json "legend" block. This script only knows how to draw a fill, a ring and a line.
+  const rootStyle = getComputedStyle(document.documentElement);
+  // a legend color is a token name from tokens.css ("blue", "outline") or a literal hex color
+  const token = c => !c ? rootStyle.getPropertyValue("--outline").trim()
+    : c.startsWith("#") ? c : (rootStyle.getPropertyValue("--" + c).trim() || c);
+  // satellite imagery, pushed down to a quiet, near-monochrome dark grey
+  const BASEMAP = { "raster-saturation": -0.9, "raster-brightness-max": 0.4, "raster-contrast": -0.1 };
+  const RIVER = "#BDBDBD";
+  const TIP_GAP = 40;
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
   async function load(path) {
     try { const r = await fetch(path); return r.ok ? await r.json() : null; } catch { return null; }
+  }
+
+  // ------------------------------------------------------------ marks
+  // A marker is a fill (dot, or crosshair) inside an optional ring. Ring styles, in a 24-unit box:
+  const RINGS = {
+    none: null,
+    solid: { w: 1.75 },
+    thick: { w: 3 },
+    dashed: { w: 1.75, dash: "2.6 2" },
+    dotted: { w: 1.9, dash: "0.01 3", round: true },
+    double: { double: true }
+  };
+  function ringPart(ring, color = token("text")) {
+    const R = RINGS[ring]; if (!R) return "";
+    const st = `fill="none" stroke="${color}"`;
+    if (R.double) return `<circle cx="12" cy="12" r="7.6" ${st} stroke-width="1"/><circle cx="12" cy="12" r="10.4" ${st} stroke-width="1"/>`;
+    return `<circle cx="12" cy="12" r="8.5" ${st} stroke-width="${R.w}"` +
+      (R.dash ? ` stroke-dasharray="${R.dash}"` : "") + (R.round ? ` stroke-linecap="round"` : "") + `/>`;
+  }
+  function markSVG(fill, ring, mark, size = 24) {
+    const body = fill == null ? ""
+      : mark === "crosshair" ? `<path d="M12 6v12M6 12h12" stroke="${fill}" stroke-width="1.6"/>`
+      : `<circle cx="12" cy="12" r="5" fill="${fill}"/>`;
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${body}${ringPart(ring)}</svg>`;
+  }
+  const lineSVG = color => `<svg width="26" height="8" aria-hidden="true"><line x1="0" y1="4" x2="26" y2="4" stroke="${color}" stroke-width="1.5"/></svg>`;
+  const arcSVG = () => `<svg width="26" height="14" aria-hidden="true"><path d="M1 13 Q13 -5 25 13" fill="none" stroke="${token("rule")}" stroke-width="1"/></svg>`;
+
+  // ------------------------------------------------------------ the site's legend
+  let legend = null;
+  const val = (a, key) => a[key] ?? null;
+  function readLegend(doc, acts) {
+    if (doc?.legend?.fill) return doc.legend;
+    // no legend in the data: one neutral color per value of "type", no ring
+    const vals = [...new Set(acts.map(a => val(a, "type")))];
+    return { fill: { label: "Type", key: "type", items: vals.map(v => ({ value: v, label: String(v ?? "Other").replace(/_/g, " "), color: "outline" })) } };
+  }
+  const fillOf = a => legend.fill.items.find(i => i.value === val(a, legend.fill.key))
+    || { value: val(a, legend.fill.key), label: String(val(a, legend.fill.key) ?? "Other"), color: "outline" };
+  const outlineOf = a => legend.outline?.items.find(i => i.value === val(a, legend.outline.key)) || null;
+  const ringOf = a => outlineOf(a)?.ring || "none";
+  const linkSolid = a => !!legend.links && (legend.links.solid || []).includes(a[legend.links.key]);
+  // legal vs working relationship, as one line: "Legal authority over the water: regulates"
+  function linkText(a) {
+    const L = legend.links;
+    if (!L || a[L.key] == null) return null;
+    const kind = linkSolid(a) ? (L.solidLabel || "Formal relationship") : (L.dashedLabel || "Working relationship");
+    return `${kind}: ${String(a[L.key]).replace(/_/g, " ")}`;
+  }
+  function outlineText(a) {
+    const o = legend.outline; if (!o) return null;
+    if (o.textKey) return a[o.textKey] || null;   // verbatim text from the source, when the data gives one
+    const it = outlineOf(a);
+    return it && it.ring !== "none" ? it.label : null;
+  }
+  function fmt(a, f) {
+    const v = a[f.key];
+    if (v == null || v === "" || (Array.isArray(v) && !v.length)) return null;
+    if (f.values) return f.values[String(v)] ?? String(v);
+    if (Array.isArray(v)) return v.join(", ");
+    const s = String(v);
+    return /^[a-z_]+$/.test(s) ? s.replace(/_/g, " ") : s;   // identifiers such as discharges_into read as words
   }
 
   // prepared sites, written by the pipeline; each has a slug, a display name and its deployment site (focus)
@@ -193,71 +141,83 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--partner); outli
 
   // ------------------------------------------------------------ map, built once; each site fills its layers
   const EMPTY = { type: "FeatureCollection", features: [] };
-  const CASING = "#0b1215";
-  const EDGE_LAYERS = [["edges-legal-casing", true], ["edges-legal", true], ["edges-soft-casing", false], ["edges-soft", false]];
+  const BLACK = "#000000";
   const map = new maplibregl.Map({
     container: "map",
     style: {
       version: 8,
       projection: { type: "globe" },
+      sky: { "sky-color": BLACK, "horizon-color": BLACK, "fog-color": BLACK, "atmosphere-blend": 0 },
       sources: { sat: { type: "raster", tileSize: 256, maxzoom: 19,
         tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
         attribution: "Imagery © Esri, Maxar, Earthstar Geographics" } },
-      layers: [{ id: "sat", type: "raster", source: "sat" }]
+      layers: [
+        { id: "bg", type: "background", paint: { "background-color": BLACK } },
+        { id: "sat", type: "raster", source: "sat", paint: { ...BASEMAP, "raster-fade-duration": 200 } }
+      ]
     },
-    center: [-40, 30], zoom: 1.4, attributionControl: { compact: true }
+    center: [-40, 30], zoom: 1.4, attributionControl: false
   });
-  map.addControl(new maplibregl.NavigationControl(), "top-right");
+  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+  // credits sit behind the (i) button, collapsed; the imagery credit comes from the raster source
+  let attribution = null;
+  function setAttribution(credits) {
+    if (attribution) map.removeControl(attribution);
+    attribution = new maplibregl.AttributionControl({ compact: true, customAttribution: credits });
+    map.addControl(attribution, "bottom-right");
+    const box = map.getContainer().querySelector(".maplibregl-ctrl-attrib");
+    box?.classList.remove("maplibregl-compact-show");
+    box?.removeAttribute("open");
+  }
+
+  // white crosshair for monitoring sites, drawn once at 2x
+  function crosshairImage() {
+    const c = document.createElement("canvas"); c.width = c.height = 22;
+    const g = c.getContext("2d");
+    g.strokeStyle = "#ffffff"; g.lineWidth = 2.4;
+    g.beginPath(); g.moveTo(11, 2); g.lineTo(11, 20); g.moveTo(2, 11); g.lineTo(20, 11); g.stroke();
+    return g.getImageData(0, 0, 22, 22);
+  }
 
   const mapReady = new Promise(resolve => map.on("load", () => {
     map.addSource("ring", { type: "geojson", data: EMPTY });
-    map.addLayer({ id: "ring", type: "line", source: "ring", paint: { "line-color": "#fff", "line-width": 1, "line-opacity": 0.35 } });
-    // each actor line sits on a dark casing 2px wider so it reads on satellite imagery;
-    // the dashed casing's pattern is rescaled to its width so its dashes line up with the line's
-    map.addSource("edges", { type: "geojson", data: EMPTY });
-    const legal = v => ["==", ["get", "legal"], v];
-    map.addLayer({ id: "edges-legal-casing", type: "line", source: "edges", filter: legal(true),
-      paint: { "line-color": CASING, "line-width": 4.5, "line-opacity": 0.6 } });
-    map.addLayer({ id: "edges-legal", type: "line", source: "edges", filter: legal(true),
-      paint: { "line-color": edgeColor(), "line-width": 2.5, "line-opacity": 0.9 } });
-    map.addLayer({ id: "edges-soft-casing", type: "line", source: "edges", filter: legal(false),
-      paint: { "line-color": CASING, "line-width": 3.6, "line-opacity": 0.6, "line-dasharray": [3.2 / 3.6, 3.2 / 3.6] } });
-    map.addLayer({ id: "edges-soft", type: "line", source: "edges", filter: legal(false),
-      paint: { "line-color": edgeColor(), "line-width": 1.6, "line-opacity": 0.75, "line-dasharray": [2, 2] } });
+    map.addLayer({ id: "ring", type: "line", source: "ring", paint: { "line-color": token("rule"), "line-width": 1, "line-opacity": 0.8 } });
     map.addSource("river", { type: "geojson", data: EMPTY });
-    map.addLayer({ id: "river-glow", type: "line", source: "river", paint: { "line-color": "#40e0ff", "line-width": 7, "line-opacity": 0.25, "line-blur": 3 } });
-    map.addLayer({ id: "river", type: "line", source: "river", paint: { "line-color": "#40e0ff", "line-width": 2.5 } });
+    map.addLayer({ id: "river", type: "line", source: "river", layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": RIVER, "line-width": 1.1, "line-opacity": 0.85 } });
+    map.addSource("edges", { type: "geojson", data: EMPTY });
+    map.addLayer({ id: "edges-solid", type: "line", source: "edges", filter: ["==", ["get", "solid"], true],
+      paint: { "line-color": ["get", "color"], "line-width": 1.3, "line-opacity": 0.55 } });
+    map.addLayer({ id: "edges-dashed", type: "line", source: "edges", filter: ["==", ["get", "solid"], false],
+      paint: { "line-color": ["get", "color"], "line-width": 1.1, "line-opacity": 0.55, "line-dasharray": [3, 3] } });
+    map.addImage("crosshair", crosshairImage(), { pixelRatio: 2 });
     map.addSource("monitors", { type: "geojson", data: EMPTY });
-    map.addLayer({ id: "monitors", type: "circle", source: "monitors",
-      paint: { "circle-radius": 4.5, "circle-color": "#fff", "circle-stroke-color": "#40e0ff", "circle-stroke-width": 2 } });
-    map.on("click", "monitors", e => {
-      const p = e.features[0].properties;
-      new maplibregl.Popup().setLngLat(e.lngLat)
-        .setHTML(`<b>${esc(p.name)}</b><br>${esc(p.id)}<br><small>${esc(p.source)}</small>${p.url ? `<br><a href="${esc(p.url)}" target="_blank" rel="noopener">Open site record</a>` : ""}`)
-        .addTo(map);
-    });
+    map.addLayer({ id: "monitors", type: "symbol", source: "monitors",
+      layout: { "icon-image": "crosshair", "icon-allow-overlap": true, "icon-ignore-placement": true },
+      paint: { "icon-opacity": 0.9 } });
+    map.on("click", "monitors", e => openMonitor(e.features[0].properties));
     map.on("mouseenter", "monitors", () => map.getCanvas().style.cursor = "pointer");
     map.on("mouseleave", "monitors", () => map.getCanvas().style.cursor = "");
     resolve();
   }));
 
-  const wide = () => innerWidth > 700;
-  // room for the side panel, plus room for labels pointing out of the ring
-  const viewPadding = (lab = 0) => wide()
-    ? { left: 360 + lab, top: 40, right: 20 + lab, bottom: 40 }
-    : { left: 10 + lab, top: 30, right: 10 + lab, bottom: innerHeight * 0.48 };
+  const wide = () => innerWidth > 760;
+  // room for labels pointing out of the ring (the rail and legend sit outside the map)
+  const viewPadding = (lab = 0) => ({ left: 20 + lab, top: 30, right: 20 + lab, bottom: 30 });
 
   // ------------------------------------------------------------ the loaded site
-  let site = null;          // { slug, name, focus } from sites.json
+  let site = null;          // { slug, name, focus, approximate } from sites.json
   let actors = [];
   let siteAt = new Map();   // monitoring site ID -> [lon, lat]
   let ringGeo = null;       // { center, k, R }
   let focusMarker = null;
+  let focus = null;         // legend highlight: { part: "fill" | "outline", value }
+  let noun = "actors";
   const edges = { type: "FeatureCollection", features: [] };
   let ringNeed = 0;
   let loadSeq = 0;
-  const statusEl = document.getElementById("status");
-  const card = document.getElementById("card");
+  const $ = id => document.getElementById(id);
+  const field = $("field"), tip = $("tip"), drawer = $("drawer"), drawerBody = $("drawerBody");
 
   async function loadSite(slug) {
     const seq = ++loadSeq;
@@ -265,37 +225,49 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--partner); outli
     const base = `../data/clean/${next.slug}`;
     const [actorsDoc, river, monitors, orgsDoc] = await Promise.all(
       ["_actors.json", "_river.geojson", "_monitors.geojson", "_monitor_orgs.json"].map(f => load(base + f)));
+    await document.fonts.ready;   // labels are measured below
     if (seq !== loadSeq) return;   // a newer choice arrived while this one loaded
 
     // clear the previous site
     actors.forEach(a => a.marker?.remove());
     focusMarker?.remove();
-    card.hidden = true;
+    closeDrawer(); hideTip();
+    focus = null;
     site = next;
     history.replaceState(null, "", `?site=${encodeURIComponent(site.slug)}`);
-    searchInput.placeholder = site.name;
-    searchInput.title = `Current site: ${site.name}`;   // the box is narrower than long names
+    searchInput.placeholder = "Search sites";
+    $("siteName").textContent = site.name;
+    $("siteNote").hidden = !site.approximate;
+    $("siteNote").textContent = "Approximate location";
 
     const handActors = actorsDoc ? actorsDoc.actors : [];
+    noun = actorsDoc?.noun || "actors";
     // organizations found in the monitoring data become actors; their lines run to their own sites
     siteAt = new Map((monitors?.features || []).filter(f => f.geometry).map(f => [f.properties.id, f.geometry.coordinates]));
     const orgActors = (orgsDoc?.orgs || []).map(o => ({
-      id: "wqp-" + o.code, name: o.name || o.code, code: o.code, nameConfirmed: !!o.name, type: "monitor",
-      relationship: "monitors", deployment_role: null, verified: true, source: "Water Quality Portal via USGS NLDI",
+      id: "wqp-" + o.code, name: o.name || o.code, code: o.code, type: "monitor",
+      relationship: "monitors", deployment_role: null, verified: true, source: orgsDoc.source || "Water Quality Portal via USGS NLDI",
       instrument: `Water quality sampling at ${o.site_count} monitoring site${o.site_count === 1 ? "" : "s"}`,
-      sites: o.site_ids.filter(id => siteAt.has(id))
+      sites: o.site_ids.filter(id => siteAt.has(id)),
+      nameNote: o.name ? null : `Not confirmed yet. Only the Water Quality Portal code ${o.code} is known; add the name in data/clean/${site.slug}_monitor_orgs.json.`
     }));
     actors = [...handActors, ...orgActors];
+    legend = readLegend(actorsDoc, actors);
 
-    const status = [];
-    if (location.protocol === "file:") status.push("<b>Open through a local server</b> (python3 -m http.server) so the data files can load.");
-    status.push(actorsDoc
-      ? `<b>${handActors.length}</b> actors, hand-entered (${handActors.filter(a => !a.verified).length} unverified)`
-      : `No actor file found: add <code>data/clean/${esc(site.slug)}_actors.json</code>`);
-    if (orgActors.length) status.push(`<b>${orgActors.length}</b> organizations found automatically from monitoring data`);
-    status.push(river ? `<b>${river.features.length}</b> river segments from USGS` : "River not fetched yet: run <code>python pipeline/fetch_waterbody.py</code>");
-    if (monitors) status.push(`<b>${monitors.features.length}</b> monitoring sites from the Water Quality Portal`);
-    statusEl.innerHTML = status.join("<br>");
+    // problems only; counts are not shown
+    const nMon = monitors?.features?.length || 0;
+    if (location.protocol === "file:") say("<b>Open through a local server</b> (python3 -m http.server) so the data files can load.");
+    else if (!actorsDoc) say(`No actor file: add <code>data/clean/${esc(site.slug)}_actors.json</code>`);
+
+    drawKey(river, nMon);
+    const disc = $("disclaimer");
+    disc.textContent = actorsDoc?.disclaimer || ""; disc.hidden = !actorsDoc?.disclaimer;
+    // every imagery and data credit lives in the map's attribution (the (i) button)
+    const riverCredit = river ? (river.attribution ? `Waterways: ${river.source || "OpenStreetMap"}, ${river.attribution}` : `Waterways: ${river.source || "USGS NLDI"}`) : null;
+    setAttribution([riverCredit && esc(riverCredit),
+      nMon && `Monitoring: ${esc(monitors.features[0].properties.source || "Water Quality Portal")}`,
+      `Place search: <a href="https://nominatim.openstreetmap.org/" target="_blank" rel="noopener">OpenStreetMap Nominatim</a>`
+    ].filter(Boolean));
 
     // The ring is centered on the river's bounding box and wide enough to enclose the whole river with a
     // 20% margin. Without a river it falls back to a ring around the deployment site.
@@ -318,10 +290,17 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--partner); outli
 
     actors.forEach(a => {
       const el = document.createElement("button");
-      el.className = "actor";
+      el.className = "actor"; el.type = "button";
       el.setAttribute("aria-label", a.name);
-      el.innerHTML = markHTML(a);
+      const fi = fillOf(a), c = token(fi.color);
+      el.style.setProperty("--c", c);
+      el.innerHTML = markSVG(c, ringOf(a), fi.mark) + `<span class="lab">${esc(a.short_name || a.name)}</span>`;
       el.addEventListener("click", ev => { ev.stopPropagation(); select(a); });
+      el.addEventListener("mouseenter", ev => showTip(a, ev.clientX, ev.clientY));
+      el.addEventListener("mousemove", ev => showTip(a, ev.clientX, ev.clientY));
+      el.addEventListener("mouseleave", hideTip);
+      el.addEventListener("focus", () => { const r = el.querySelector("svg").getBoundingClientRect(); showTip(a, r.left + r.width / 2, r.top + r.height / 2); });
+      el.addEventListener("blur", hideTip);
       a.el = el;
     });
     // measure each label's wrapped height off screen, before any marker is placed
@@ -337,7 +316,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--partner); outli
     focusEl.className = "focus";
     focusEl.innerHTML = `<span class="ring"></span><span class="lab">Deployment site</span>`;
     focusMarker = new maplibregl.Marker({ element: focusEl, anchor: "center" }).setLngLat(site.focus).addTo(map);
-    drawTypes();
+    drawLegend("fill"); drawLegend("outline");
 
     await mapReady;
     if (seq !== loadSeq) return;
@@ -345,12 +324,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--partner); outli
     map.getSource("edges").setData(edges);
     map.getSource("river").setData(river || EMPTY);
     map.getSource("monitors").setData(monitors || EMPTY);
-    ["edges-legal", "edges-soft"].forEach(id => map.setPaintProperty(id, "line-color", edgeColor()));
     apply();
     // open on the whole ring, but never so far out that ring labels overlap;
     // on a small window part of the ring is then off screen.
     // (Computed directly: maplibre's cameraForBounds fails on the globe once the map has flown in.)
-    const padding = viewPadding(wide() ? 220 : 40), box = map.getContainer();
+    const padding = viewPadding(wide() ? 200 : 40), box = map.getContainer();
     const fitPx = Math.min(box.clientWidth - padding.left - padding.right, box.clientHeight - padding.top - padding.bottom) / 2;
     const zoomFor = px => Math.log2((px * 40075016.686 * k) / (512 * R * 111320));   // zoom at which the ring radius is px
     map.flyTo({ center, padding, zoom: zoomFor(Math.max(fitPx, ringNeed)), duration: 4500, essential: true });
@@ -361,19 +339,23 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--partner); outli
     return [center[0] + (R / k) * Math.cos(ang), center[1] + R * Math.sin(ang)];
   }
 
-  // Actors without a location sit on the ring in arcs, one arc per category of the active color-by
-  // mode, with a gap between arcs. Their lines run to the deployment site.
+  // Actors without a location sit on the ring in arcs, one arc per fill category in legend order, with a
+  // gap between arcs. Their lines run to the deployment site.
   // Actors are spaced by height, not by angle: clockwise down the right side, then up the left, each
   // getting vertical room for its own label (a wrapped three-line name gets more than a short one).
   // Equal angles would crowd labels near the top and bottom of the ring, where neighbors sit almost level.
   // ringNeed is the ring radius in screen pixels at which no two labels overlap.
   function placeActors() {
-    const M = MODES[mode], GAP = 18;   // px between arcs
+    const GAP = 18;   // px between arcs
     const room = a => a.labelH + 6;
-    const groups = M.order.map(t => actors.filter(a => !a.location && M.key(a) === t)).filter(g => g.length);
-    const total = groups.reduce((n, g) => n + g.reduce((m, a) => m + room(a), 0), 0) + GAP * groups.length;
+    const order = legend.fill.items.map(i => i.value);
+    const rank = a => { const i = order.indexOf(val(a, legend.fill.key)); return i < 0 ? order.length : i; };
+    const groups = [];
+    actors.filter(a => !a.location).forEach(a => (groups[rank(a)] ||= []).push(a));
+    const used = groups.filter(Boolean);
+    const total = used.reduce((n, g) => n + g.reduce((m, a) => m + room(a), 0), 0) + GAP * used.length;
     let s = GAP / 2;   // start half a gap past 12 o'clock so the top of the ring falls between arcs
-    groups.forEach(g => {
+    used.forEach(g => {
       g.forEach(a => {
         const u = (s + room(a) / 2) / total, right = u < 0.5;
         const y = right ? 1 - 4 * u : 4 * u - 3;   // height on the ring, from 1 (top) to -1 (bottom)
@@ -385,24 +367,17 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--partner); outli
     });
     ringNeed = total / 4;   // each side spans 2R and holds half the total
     actors.filter(a => a.location).forEach(a => { a.pos = [a.location.lon, a.location.lat]; a.left = false; });
-    edges.features = actors.flatMap(a => (a.sites ? a.sites.map(id => siteAt.get(id)) : [site.focus]).map(to => ({ type: "Feature",
-      properties: { id: a.id, type: a.type, drole: MODES.deploy.key(a), legal: LEGAL.has(a.relationship) },
-      geometry: { type: "LineString", coordinates: [a.pos, to] } })));
+    // lines are drawn only when the site's legend defines them
+    // Only geographic lines are drawn: an organization to the monitoring sites it samples. How each actor
+    // relates to the water is told in the tooltip and drawer instead.
+    edges.features = actors.filter(a => Array.isArray(a.sites))
+      .flatMap(a => a.sites.map(id => siteAt.get(id)).filter(Boolean).map(to => ({ type: "Feature",
+        properties: { color: token(fillOf(a).color), solid: linkSolid(a),
+          fv: JSON.stringify(val(a, legend.fill.key)), ov: legend.outline ? JSON.stringify(val(a, legend.outline.key)) : "null" },
+        geometry: { type: "LineString", coordinates: [a.pos, to] } })));
   }
 
-  function edgeColor() {
-    const M = MODES[mode];
-    return ["match", ["get", M.prop], ...M.order.flatMap(t => [t, M.color(t)]), "#999"];
-  }
-
-  // HTML markers for actors: a round dot by water role, or a shape by deployment role
-  function markHTML(a) {
-    const lab = `<span class="lab">${esc(a.name)}</span>`;
-    if (mode === "water") return `<span class="dot" style="background:${color(a.type)}"></span>${lab}`;
-    const r = DROLES[MODES.deploy.key(a)];
-    return (r.shape === "dot" ? `<span class="dot none" style="background:${r.color}"></span>` : shapeSVG(r.shape, r.color, 18, "shape")) + lab;
-  }
-  // a marker's anchor side is fixed once created, so re-placing an actor means a new marker
+  // a marker's anchor side is fixed once created
   function mountMarkers() {
     actors.forEach(a => {
       a.marker?.remove();
@@ -411,65 +386,144 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--partner); outli
     });
   }
 
-  // legend toggles; each mode keeps its own on/off set
-  const onSets = { water: new Set(MODES.water.order), deploy: new Set(MODES.deploy.order) };
-  const typesEl = document.getElementById("types");
-  function drawTypes() {
-    const M = MODES[mode], on = onSets[mode];
-    typesEl.innerHTML = "";
-    M.order.forEach(t => {
-      const n = actors.filter(a => M.key(a) === t).length;
-      // water roles list only what is present; all six deployment roles always show, empty ones dimmed
-      if (!n && (mode === "water" || t === "none")) return;
-      const b = document.createElement("button");
-      b.className = "type"; b.setAttribute("aria-pressed", on.has(t)); b.disabled = !n;
-      b.innerHTML = `${swatch(mode, t)}${esc(M.label(t))}<span class="count">${n}</span>`;
-      b.onclick = () => { on.has(t) ? on.delete(t) : on.add(t); apply(); drawTypes(); };
-      typesEl.appendChild(b);
-    });
-  }
-  function apply() {
-    const M = MODES[mode], on = onSets[mode];
-    actors.forEach(a => a.el.classList.toggle("dim", !on.has(M.key(a))));
-    const f = ["in", ["get", M.prop], ["literal", [...on]]];
-    if (map.getLayer("edges-legal")) EDGE_LAYERS.forEach(([id, legal]) => map.setFilter(id, ["all", ["==", ["get", "legal"], legal], f]));
+  // ------------------------------------------------------------ map key, legend and highlight
+  // at most three short entries; the panel already says when the location is approximate
+  function drawKey(river, nMon) {
+    const rows = [];
+    if (river) rows.push([lineSVG(RIVER), "Waterway"]);
+    if (nMon) rows.push([markSVG(token("text"), null, "crosshair", 18), "Monitoring site"]);
+    rows.push([arcSVG(), "Ring position is not geographic"]);
+    $("mapKey").innerHTML = rows.map(([svg, t]) => `<div>${svg}<span>${esc(t)}</span></div>`).join("");
   }
 
-  const colorBy = document.getElementById("colorBy");
-  colorBy.addEventListener("click", e => {
-    const b = e.target.closest("button[data-mode]"); if (!b || b.dataset.mode === mode) return;
-    mode = b.dataset.mode;
-    colorBy.querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", x === b));
-    if (!site) return;
-    actors.forEach(a => { a.el.innerHTML = markHTML(a); });
-    placeActors(); mountMarkers();   // the ring regroups into arcs for the new mode
-    if (map.getSource("edges")) map.getSource("edges").setData(edges);
-    if (map.getLayer("edges-legal")) ["edges-legal", "edges-soft"].forEach(id => map.setPaintProperty(id, "line-color", edgeColor()));
-    apply(); drawTypes();
-  });
+
+  function drawLegend(part) {
+    const spec = legend[part];
+    const row = $(part + "Row"), box = $(part + "Legend");
+    row.hidden = !spec;
+    box.innerHTML = "";
+    if (!spec) return;
+    $(part + "Label").textContent = spec.label;
+    box.setAttribute("aria-label", `${spec.label}: click to highlight`);
+    spec.items.forEach(it => {
+      // only what this site has; an absent ring needs no legend entry
+      if (it.ring === "none" || !actors.some(a => val(a, spec.key) === it.value)) return;
+      const b = document.createElement("button");
+      b.className = "lg"; b.type = "button";
+      b.setAttribute("aria-pressed", "false");
+      b.dataset.value = JSON.stringify(it.value);
+      if (it.title) b.title = it.title;
+      const sw = part === "fill" ? markSVG(token(it.color), null, it.mark, 18)
+        : markSVG(it.ring === "none" ? token("muted") : null, it.ring, null, 18);
+      b.innerHTML = `${sw}<span>${esc(it.label)}</span>`;
+      b.addEventListener("click", () => {
+        focus = focus && focus.part === part && focus.value === it.value ? null : { part, value: it.value };
+        apply();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  // a legend click highlights that category and dims everything else to 25%; Escape clears
+  function apply() {
+    const f = focus;
+    const key = f && legend[f.part].key;
+    actors.forEach(a => {
+      const m = !f || val(a, key) === f.value;
+      a.el.classList.toggle("dim", !m);
+      a.el.classList.toggle("hot", !!f && m);
+    });
+    ["fill", "outline"].forEach(part => {
+      const box = $(part + "Legend");
+      box.classList.toggle("focusing", !!f);
+      box.querySelectorAll(".lg").forEach(b =>
+        b.setAttribute("aria-pressed", String(!!f && f.part === part && b.dataset.value === JSON.stringify(f.value))));
+    });
+    if (!map.getLayer("edges-solid")) return;
+    const op = f ? ["case", ["==", ["get", f.part === "fill" ? "fv" : "ov"], JSON.stringify(f.value)], 0.9, 0.08] : 0.55;
+    ["edges-solid", "edges-dashed"].forEach(id => map.setPaintProperty(id, "line-opacity", op));
+    const monitorsLit = !f || (f.part === "fill" && legend.fill.items.find(i => i.value === f.value)?.mark === "crosshair");
+    map.setPaintProperty("monitors", "icon-opacity", monitorsLit ? 0.9 : 0.25);
+  }
+
+  // ------------------------------------------------------------ tooltip and drawer
+  function tipLines(a) {
+    const lines = [fillOf(a).label];
+    const lt = linkText(a);
+    if (lt) lines.push(lt);
+    const ot = outlineText(a);
+    if (ot) lines.push(legend.outline.textKey ? `${legend.outline.label}: ${ot}` : ot);
+    (legend.fields || []).filter(f => f.tip).forEach(f => { const v = fmt(a, f); if (v) lines.push(v); });
+    return lines;
+  }
+  // 40px from the pointer, on the side away from the actor's label so the label stays readable;
+  // flipped when that side runs out of room
+  function showTip(a, clientX, clientY) {
+    const fr = field.getBoundingClientRect();
+    tip.innerHTML = `<b>${esc(a.name)}</b>` + tipLines(a).map(l => `<span class="tip-detail">${esc(l)}</span>`).join("");
+    tip.hidden = false;
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    const x0 = clientX - fr.left, y0 = clientY - fr.top;
+    const right = x0 + TIP_GAP, left = x0 - TIP_GAP - w;
+    let x = a.left ? right : left;
+    if (x === right && right + w > fr.width - 8) x = left;
+    if (x === left && left < 8) x = right;
+    const y = Math.max(8, Math.min(fr.height - h - 8, y0 - h / 2));
+    tip.style.left = Math.max(8, x) + "px"; tip.style.top = y + "px";
+  }
+  function hideTip() { tip.hidden = true; }
+
+  function openDrawer(html) {
+    drawerBody.innerHTML = html;
+    drawer.hidden = false;
+    drawer.scrollTop = 0;
+  }
+  function closeDrawer() {
+    drawer.hidden = true;
+    actors.forEach(x => x.el?.classList.remove("on"));
+  }
+  const dl = rows => `<dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("")}</dl>`;
 
   function select(a) {
     actors.forEach(x => x.el.classList.toggle("on", x === a));
-    card.hidden = false;
-    card.innerHTML = `
-      <span class="badge ${a.verified ? "verified" : "unverified"}">${a.verified ? "Verified" : "Unverified"}</span>
-      <h3>${esc(a.name)}</h3>
-      <dl>
-        <dt>Water role</dt><dd><span class="sw" style="display:inline-block;background:${color(a.type)}"></span> ${esc(TYPES[a.type] || a.type)}</dd>
-        <dt>Deployment role</dt><dd>${a.deployment_role ? `${swatch("deploy", a.deployment_role)} ${esc(DROLES[a.deployment_role].label)}` : "None"}</dd>
-        <dt>Relationship</dt><dd>${esc(a.relationship.replace(/_/g, " "))}</dd>
-        <dt>How</dt><dd>${esc(a.instrument)}</dd>
-        ${a.sites ? `<dt>Sites</dt><dd>${a.sites.map(esc).join(", ")}</dd>` : ""}
-        ${a.code && !a.nameConfirmed ? `<dt>Name</dt><dd>Not confirmed yet. Only the Water Quality Portal code ${esc(a.code)} is known; add the name in data/clean/${esc(site.slug)}_monitor_orgs.json.</dd>` : ""}
-        <dt>Source</dt><dd>${esc(a.source)}</dd>
-      </dl>`;
+    const fi = fillOf(a), rows = [];
+    if (legend.outline) {
+      const ring = ringOf(a), text = outlineText(a);
+      rows.push([legend.outline.label, (ring !== "none" ? markSVG(null, ring, null, 18) : "") + esc(text || "None")]);
+    }
+    (legend.fields || []).forEach(f => {
+      const v = legend.links && f.key === legend.links.key ? linkText(a) : fmt(a, f);
+      if (v != null) rows.push([f.label, esc(v)]);
+    });
+    openDrawer(`<p class="kicker">${markSVG(token(fi.color), null, fi.mark, 16)}${esc(fi.label)}</p>
+      <h3>${esc(a.name)}</h3>${dl(rows)}`);
   }
+  function openMonitor(p) {
+    actors.forEach(x => x.el.classList.remove("on"));
+    const rows = [["Site ID", esc(p.id)], ["Source", esc(p.source)]];
+    if (p.url) rows.push(["Record", `<a href="${esc(p.url)}" target="_blank" rel="noopener">Open site record</a>`]);
+    openDrawer(`<p class="kicker">${markSVG(token("text"), null, "crosshair", 16)}Monitoring site</p>
+      <h3>${esc(p.name)}</h3>${dl(rows)}`);
+  }
+  $("close").addEventListener("click", closeDrawer);
+  // a click on empty map closes the drawer; a click on a monitoring site opens it (handled above)
+  map.on("click", e => {
+    if (map.getLayer("monitors") && map.queryRenderedFeatures(e.point, { layers: ["monitors"] }).length) return;
+    closeDrawer();
+  });
+
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    hideTip();
+    if (!drawer.hidden) closeDrawer();
+    if (focus) { focus = null; apply(); }
+  });
 
   // ------------------------------------------------------------ site search
   // Typing filters the prepared sites only. Enter with no prepared match asks Nominatim, once per Enter
   // and never while typing, as its usage policy requires.
-  const searchInput = document.getElementById("siteSearch");
-  const list = document.getElementById("siteList"), msg = document.getElementById("searchMsg");
+  const searchInput = $("siteSearch");
+  const list = $("siteList"), msg = $("searchMsg");
   let matches = [], active = -1, searching = false, lastLookup = 0;
 
   function say(html) { msg.innerHTML = html; msg.hidden = !html; }
@@ -505,7 +559,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--partner); outli
       const lon = +(+hit.lon).toFixed(4), lat = +(+hit.lat).toFixed(4);
       map.flyTo({ center: [lon, lat], zoom: 12, padding: viewPadding(), duration: 3000, essential: true });
       say(`<b>${esc(hit.display_name)}</b><br>No data for this site yet. To add it, set SLUG, NAME and POINT in ` +
-        `<code>pipeline/fetch_waterbody.py</code>, with POINT = [${lon}, ${lat}], then run the pipeline.`);
+        `the waterbody fetch script in <code>pipeline/</code>, with POINT = [${lon}, ${lat}], then run the pipeline.`);
     } catch {
       say("The place search could not be reached. Check the connection and press Enter again.");
     } finally {
@@ -540,13 +594,12 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--partner); outli
   // ------------------------------------------------------------ start
   if (!SITES.length) {
     searchInput.placeholder = "No prepared sites";
-    statusEl.innerHTML = "No prepared sites yet: run <code>python pipeline/fetch_waterbody.py</code>";
+    say("No prepared sites yet: run the waterbody fetch script in <code>pipeline/</code>");
     return;
   }
   const asked = new URLSearchParams(location.search).get("site");
   const first = SITES.find(s => s.slug === asked) || SITES[0];
   if (asked && first.slug !== asked) say(`No prepared site called “${esc(asked)}”; showing ${esc(first.name)}.`);
-  drawTypes();
   loadSite(first.slug);
 })();
 </script>
