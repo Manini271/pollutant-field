@@ -1,0 +1,10 @@
+{
+  "note": "Hand-kept ring labels for the Stakeholder Map, keyed by an actor's full name or its Water Quality Portal code. The pipeline never writes this file. The full name stays in the tooltip and drawer.",
+  "names": {
+    "EPA National Aquatic Resource Surveys": "EPA NARS",
+    "US Geological Survey": "USGS",
+    "RI Department of Health (beach monitoring)": "RIDOH",
+    "US EPA Region 1 (water sampling)": "EPA Region 1 sampling",
+    "HORSLEYWITTEN_WQX": "Horsley Witten"
+  }
+}

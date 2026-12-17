@@ -138,6 +138,8 @@
 
   // prepared sites, written by the pipeline; each has a slug, a display name and its deployment site (focus)
   const SITES = (await load("../data/clean/sites.json"))?.sites || [];
+  // hand-kept ring labels, by full name or code; the pipeline never writes this file
+  const SHORT_NAMES = (await load("../data/clean/short_names.json"))?.names || {};
 
   // ------------------------------------------------------------ map, built once; each site fills its layers
   const EMPTY = { type: "FeatureCollection", features: [] };
@@ -190,6 +192,14 @@
       paint: { "line-color": ["get", "color"], "line-width": 1.3, "line-opacity": 0.55 } });
     map.addLayer({ id: "edges-dashed", type: "line", source: "edges", filter: ["==", ["get", "solid"], false],
       paint: { "line-color": ["get", "color"], "line-width": 1.1, "line-opacity": 0.55, "line-dasharray": [3, 3] } });
+    // relationship lines, actor to deployment site: drawn only on hover or a legend highlight.
+    // Each line's opacity is its feature state "h" (0..1), eased by relTick().
+    map.addSource("rel", { type: "geojson", data: EMPTY });
+    const relOpacity = ["*", 0.9, ["coalesce", ["feature-state", "h"], 0]];
+    map.addLayer({ id: "rel-solid", type: "line", source: "rel", filter: ["==", ["get", "solid"], true],
+      paint: { "line-color": ["get", "color"], "line-width": 1.2, "line-opacity": relOpacity } });
+    map.addLayer({ id: "rel-dashed", type: "line", source: "rel", filter: ["==", ["get", "solid"], false],
+      paint: { "line-color": ["get", "color"], "line-width": 1, "line-opacity": relOpacity, "line-dasharray": [3, 3] } });
     map.addImage("crosshair", crosshairImage(), { pixelRatio: 2 });
     map.addSource("monitors", { type: "geojson", data: EMPTY });
     map.addLayer({ id: "monitors", type: "symbol", source: "monitors",
@@ -232,7 +242,7 @@
     actors.forEach(a => a.marker?.remove());
     focusMarker?.remove();
     closeDrawer(); hideTip();
-    focus = null;
+    focus = null; hovered = null;
     site = next;
     history.replaceState(null, "", `?site=${encodeURIComponent(site.slug)}`);
     searchInput.placeholder = "Search sites";
@@ -294,13 +304,13 @@
       el.setAttribute("aria-label", a.name);
       const fi = fillOf(a), c = token(fi.color);
       el.style.setProperty("--c", c);
-      el.innerHTML = markSVG(c, ringOf(a), fi.mark) + `<span class="lab">${esc(a.short_name || a.name)}</span>`;
+      el.innerHTML = markSVG(c, ringOf(a), fi.mark) + `<span class="lab">${esc(SHORT_NAMES[a.name] || SHORT_NAMES[a.code] || a.short_name || a.name)}</span>`;
       el.addEventListener("click", ev => { ev.stopPropagation(); select(a); });
-      el.addEventListener("mouseenter", ev => showTip(a, ev.clientX, ev.clientY));
+      el.addEventListener("mouseenter", ev => { showTip(a, ev.clientX, ev.clientY); hoverRel(a); });
       el.addEventListener("mousemove", ev => showTip(a, ev.clientX, ev.clientY));
-      el.addEventListener("mouseleave", hideTip);
-      el.addEventListener("focus", () => { const r = el.querySelector("svg").getBoundingClientRect(); showTip(a, r.left + r.width / 2, r.top + r.height / 2); });
-      el.addEventListener("blur", hideTip);
+      el.addEventListener("mouseleave", () => { hideTip(); hoverRel(null, a); });
+      el.addEventListener("focus", () => { hoverRel(a); const r = el.querySelector("svg").getBoundingClientRect(); showTip(a, r.left + r.width / 2, r.top + r.height / 2); });
+      el.addEventListener("blur", () => { hideTip(); hoverRel(null, a); });
       a.el = el;
     });
     // measure each label's wrapped height off screen, before any marker is placed
@@ -322,6 +332,8 @@
     if (seq !== loadSeq) return;
     map.getSource("ring").setData(ring);
     map.getSource("edges").setData(edges);
+    map.removeFeatureState({ source: "rel" });
+    map.getSource("rel").setData(rel);
     map.getSource("river").setData(river || EMPTY);
     map.getSource("monitors").setData(monitors || EMPTY);
     apply();
@@ -375,6 +387,47 @@
         properties: { color: token(fillOf(a).color), solid: linkSolid(a),
           fv: JSON.stringify(val(a, legend.fill.key)), ov: legend.outline ? JSON.stringify(val(a, legend.outline.key)) : "null" },
         geometry: { type: "LineString", coordinates: [a.pos, to] } })));
+    // relationship lines to the deployment site, for actors with a relationship and no geographic lines
+    relActors = !legend.links ? [] : actors.filter(a => a[legend.links.key] != null && !Array.isArray(a.sites));
+    rel.features = relActors.map((a, i) => {
+      a.relId = i; a.relHeat = 0;
+      return { type: "Feature", id: i, properties: { color: token(fillOf(a).color), solid: linkSolid(a) },
+        geometry: { type: "LineString", coordinates: [a.pos, site.focus] } };
+    });
+  }
+
+  // ------------------------------------------------------------ relationship lines on interaction
+  // Same timing as the hover heat: up in 90ms, down over 400ms. Nothing is drawn at rest.
+  const REL = { rise: 90, fade: 400 };
+  const rel = { type: "FeatureCollection", features: [] };
+  let relActors = [], hovered = null, relRAF = 0, relLast = 0;
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  function relTarget(a) {
+    return a === hovered || (!!focus && val(a, legend[focus.part].key) === focus.value) ? 1 : 0;
+  }
+  function hoverRel(a, leaving) {
+    if (leaving && hovered !== leaving) return;
+    hovered = a;
+    warmRel();
+  }
+  function warmRel() {
+    if (relRAF) return;
+    relLast = performance.now();
+    relRAF = requestAnimationFrame(relTick);
+  }
+  function relTick(now) {
+    const dt = reduceMotion.matches ? Infinity : now - relLast;
+    relLast = now;
+    let busy = false;
+    const src = map.getSource("rel");
+    relActors.forEach(a => {
+      const t = relTarget(a), h = a.relHeat;
+      if (h === t) return;
+      a.relHeat = t > h ? Math.min(t, h + dt / REL.rise) : Math.max(t, h - dt / REL.fade);
+      if (a.relHeat !== t) busy = true;
+      if (src) map.setFeatureState({ source: "rel", id: a.relId }, { h: a.relHeat });
+    });
+    relRAF = busy ? requestAnimationFrame(relTick) : 0;
   }
 
   // a marker's anchor side is fixed once created
@@ -439,6 +492,7 @@
       box.querySelectorAll(".lg").forEach(b =>
         b.setAttribute("aria-pressed", String(!!f && f.part === part && b.dataset.value === JSON.stringify(f.value))));
     });
+    warmRel();
     if (!map.getLayer("edges-solid")) return;
     const op = f ? ["case", ["==", ["get", f.part === "fill" ? "fv" : "ov"], JSON.stringify(f.value)], 0.9, 0.08] : 0.55;
     ["edges-solid", "edges-dashed"].forEach(id => map.setPaintProperty(id, "line-opacity", op));
