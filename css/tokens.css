@@ -1,0 +1,37 @@
+/* Design tokens: thermal / fluorescence microscopy.
+   A black field; everything neutral is grey and quiet; color appears only where pollutants are.
+   Every page links this file before its own styles. */
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&display=swap");
+
+:root {
+  /* field */
+  --bg: #000;
+
+  /* thermographic palette: pollutant marks only */
+  --blue: #324EF3;
+  --pink: #CA1E83;
+  --green: #3AE09A;
+  --orange: #FF6B1A;
+  --teal: #28FFFE;
+  --violet: #D293FD;
+
+  /* acid yellow: emphasis text and callouts only, never a data color */
+  --highlight: #F4FF3D;
+
+  /* neutrals */
+  --text: #EDEDED;
+  --muted: #8C8C8C;       /* secondary text, captions */
+  --rule: #6B6B6B;        /* 1px section dividers and outlines */
+  --grey-dot: #3A3A3A;    /* quiet marks, empty bars, inactive dots */
+  --outline: #9A9A9A;     /* dashed "not measured" outlines, visible on black */
+
+  /* type */
+  --serif: "Newsreader", "Iowan Old Style", Georgia, serif;          /* big statements */
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace; /* labels, captions, headers */
+  --statement-weight: 300;
+  --label-size: 10.5px;
+  --label-tracking: 0.2em;
+
+  --rule-width: 1px;
+  color-scheme: dark;
+}

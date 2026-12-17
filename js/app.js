@@ -39,6 +39,9 @@
     query: "",
     selected: null,
     hover: null,
+    focusTT: null,      // treatment highlighted from the legend
+    openFamily: null,   // family whose subcategory chips are expanded in the rail
+    scaleOpen: false,   // Scale chips expanded; one rail section is open at a time, so the rail fits
   };
 
   // ------------------------------------------------------------ nodes
@@ -47,16 +50,21 @@
 
   // ------------------------------------------------------------ theme
   let C = {};
+  const sprites = new Map();   // pre-rendered bloom sprites, keyed by color and size bucket
   function readTheme() {
+    sprites.clear();
     const s = getComputedStyle(document.documentElement);
     const v = k => s.getPropertyValue(k).trim();
     C = {
       bg: v("--bg"), ink: v("--ink"), muted: v("--muted"), rule: v("--rule"),
+      hi: v("--highlight"), mono: v("--mono"), grey: v("--grey-dot"), outline: v("--outline"),
       tt: Object.fromEntries(TT_CATS.map(t => [t, v(`--t-${t.toLowerCase()}`)])),
     };
   }
   readTheme();
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { readTheme(); buildControls(); draw(); });
+  // canvas text is measured, so lay out again once the web fonts arrive
+  document.fonts?.ready.then(() => { if (viewW) layout(0.3); });
 
   // ------------------------------------------------------------ canvas
   const scroller = document.getElementById("scroller");
@@ -72,6 +80,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   function resize() {
+    if (dpr !== (window.devicePixelRatio || 1)) sprites.clear();   // bloom sprites are drawn at device resolution
     dpr = window.devicePixelRatio || 1;
     viewW = scroller.clientWidth; viewH = scroller.clientHeight;
     layout(0.6);
@@ -83,8 +92,11 @@
     state.families.has(d.family) && state.subs.has(d.sub) &&
     (d.ttCat == null || state.tt.has(d.ttCat)));
 
+  // a selected pollutant, a treatment picked in the legend, or a search highlights its marks
+  const highlighting = () => !!(state.selected || state.query || state.focusTT);
   const matches = d => {
     if (state.selected) return d.pollutant === state.selected.pollutant;
+    if (state.focusTT && d.ttCat !== state.focusTT) return false;
     if (!state.query) return true;
     const q = state.query;
     return d.pollutant.toLowerCase().includes(q) || (d.tt || "").toLowerCase().includes(q);
@@ -120,23 +132,29 @@
   let matrix = null;
 
   // ------------------------------------------------------------ callout labels
-  const LABEL = { size: 12, line: 14, maxW: 150, padX: 4, padY: 2, gap: 3, lead: 22 };
-  const font = (w, s) => `${w} ${s}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
+  const LABEL = { size: 10.5, line: 13, maxW: 160, padX: 4, padY: 2, gap: 3, lead: 22, track: 0.15 };
+  // canvas labels share the page's label style: small uppercase monospace, tracked a little
+  // tighter than the rail (0.15em, not 0.2em) so callout columns stay narrow
+  function setFont(w, s) { ctx.font = `${w} ${s}px ${C.mono}`; ctx.letterSpacing = `${(s * LABEL.track).toFixed(2)}px`; }
   const boxH = l => l.text.h + LABEL.padY * 2;
   const colH = col => col.reduce((t, l) => t + boxH(l) + LABEL.gap, 0);
 
-  // wrap to at most two lines within maxW; measured bold so a highlighted label still fits its box
+  // one line if it fits maxW, otherwise two lines split where the longer line is shortest;
+  // measured at the highlight weight so a highlighted label still fits its box
   function wrapLabel(text, maxW) {
-    ctx.font = font(700, LABEL.size);
-    const lines = [];
-    let cur = "";
-    for (const word of text.split(" ")) {
-      const t = cur ? cur + " " + word : word;
-      if (cur && ctx.measureText(t).width > maxW) { lines.push(cur); cur = word; } else cur = t;
+    setFont(500, LABEL.size);
+    text = text.toUpperCase();
+    const m = t => ctx.measureText(t).width;
+    let lines = [text];
+    if (m(text) > maxW) {
+      const words = text.split(" ");
+      let best = Infinity;
+      for (let i = 1; i < words.length; i++) {
+        const a = words.slice(0, i).join(" "), b = words.slice(i).join(" "), w = Math.max(m(a), m(b));
+        if (w < best) { best = w; lines = [a, b]; }
+      }
     }
-    if (cur) lines.push(cur);
-    if (lines.length > 2) lines.splice(1, lines.length - 1, lines.slice(1).join(" "));
-    return { lines, w: Math.max(...lines.map(l => ctx.measureText(l).width)), h: lines.length * LABEL.line };
+    return { lines, w: Math.max(...lines.map(m)), h: lines.length * LABEL.line };
   }
 
   // Each group gets a slot: title on top, its circle below, a callout column on each side.
@@ -232,7 +250,9 @@
     } else if (state.view === "matrix") {
       sizeCanvas(viewW, viewH);
       const cols = [...TT_CATS, "None"], rows = FAMILIES;
-      const left = 110, top = 50;
+      // room for the widest row label, its 30px gap and the family shape
+      setFont(500, 10.5);
+      const left = Math.max(110, Math.ceil(Math.max(...rows.map(r => ctx.measureText(r.toUpperCase()).width))) + 44), top = 50;
       const cw = (W - left - 20) / cols.length, ch = (H - top - 40) / rows.length;
       matrix = { cols, rows, left, top, cw, ch };
       const counts = {};
@@ -260,8 +280,8 @@
     sim.nodes(nodes);
     sim.force("collide").radius(d => d.r + (state.view === "float" ? 2.2 : 0.7));
     sim.alphaTarget(state.view === "float" && !reduceMotion ? 0.04 : 0);
-    if (reduceMotion) { sim.alpha(1); for (let i = 0; i < 260; i++) sim.tick(); sim.stop(); draw(); }
-    else sim.alpha(alpha).restart();
+    if (reduceMotion) { sim.alpha(1); for (let i = 0; i < 260; i++) sim.tick(); sim.stop(); simActive = false; draw(); }
+    else { sim.alpha(alpha).restart(); simActive = true; }
     updateStatus();
   }
 
@@ -295,7 +315,8 @@
     .force("collide", d3.forceCollide().iterations(2))
     .force("contain", forceContain())
     .force("drift", forceDrift())
-    .on("tick", draw);
+    .on("tick", draw)
+    .on("end", () => { simActive = false; });
 
   // ------------------------------------------------------------ drawing
   function shapePath(c, shape, x, y, r) {
@@ -303,6 +324,86 @@
     if (shape === "circle") c.arc(x, y, r, 0, Math.PI * 2);
     else if (shape === "square") { const s = r * 0.88; c.rect(x - s, y - s, s * 2, s * 2); }
     else { const R = r * 1.22; c.moveTo(x, y - R); c.lineTo(x + R * 0.866, y + R * 0.5); c.lineTo(x - R * 0.866, y + R * 0.5); c.closePath(); }
+  }
+
+  // ------------------------------------------------------------ glow on interaction
+  // At rest the marks are flat and a little dimmed. Glow is a response: marks near the cursor heat up,
+  // brightening to full with a tight bloom, and cool over HEAT.fade ms once it moves away. Marks that
+  // match a selected pollutant, a legend treatment or a search stay hot while the rest dim.
+  // Blooms are drawn with "lighten", so where two overlap the brighter wins instead of the two
+  // adding up into a shared haze.
+  const HEAT = {
+    radius: 26,   // px around the cursor that heats marks
+    rise: 90,     // ms to heat up fully
+    fade: 400,    // ms to cool down fully
+    rest: 0.9,    // mark opacity at rest
+    dim: 0.25,    // opacity of marks outside a selection
+  };
+  // bloom radius in mark radii, and its strength, balanced by luminance so cyan does not outshine
+  // magenta and blue: alpha = base * (refY / Y) ^ balance, clamped
+  const BLOOM = { reach: 2.2, base: 0.32, refY: 0.79, balance: 0.5, min: 0.22, max: 0.7 };
+
+  const probe = document.createElement("canvas").getContext("2d");
+  const rgbOf = color => {
+    probe.fillStyle = "#000"; probe.fillStyle = color;   // the canvas normalizes any CSS color to #rrggbb
+    const h = probe.fillStyle;
+    return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  };
+  const luminance = rgb => {
+    const [r, g, b] = rgb.map(c => (c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const bucket = r => Math.max(1, Math.round(r * 4) / 4);   // quarter-pixel size buckets
+
+  function bloomSprite(color, r) {
+    r = bucket(r);
+    const key = `${color}|${r}`;
+    let s = sprites.get(key);
+    if (s) return s;
+    const rgb = rgbOf(color);
+    const a = Math.min(BLOOM.max, Math.max(BLOOM.min, BLOOM.base * (BLOOM.refY / Math.max(luminance(rgb), 0.01)) ** BLOOM.balance));
+    const R = r * BLOOM.reach, n = Math.ceil(R * 2 * dpr);
+    s = document.createElement("canvas"); s.width = s.height = n; s.half = R;
+    const c = s.getContext("2d"), rgba = k => `rgba(${rgb},${k})`;
+    c.scale(n / (R * 2), n / (R * 2));
+    const g = c.createRadialGradient(R, R, r * 0.5, R, R, R);
+    g.addColorStop(0, rgba(a)); g.addColorStop(0.45, rgba(a * 0.4)); g.addColorStop(1, rgba(0));
+    c.fillStyle = g; c.fillRect(0, 0, R * 2, R * 2);
+    sprites.set(key, s);
+    return s;
+  }
+
+  // each mark carries d.heat (0..1), eased toward a target set by its distance to the cursor
+  let pointer = null;   // cursor position on the canvas, while it is over the canvas
+  let simActive = false, heatFrame = 0, heatLast = 0;
+  function heatTarget(d) {
+    if (!pointer) return 0;
+    const t = 1 - Math.hypot(d.x - pointer.x, d.y - pointer.y) / HEAT.radius;
+    return t <= 0 ? 0 : t * t * (3 - 2 * t);
+  }
+  // returns whether any mark is still heating or cooling
+  function stepHeat(dt) {
+    let changing = false;
+    for (const d of sim.nodes()) {
+      const target = heatTarget(d), h = d.heat || 0;
+      if (h === target) continue;
+      d.heat = reduceMotion ? target : target > h ? Math.min(target, h + dt / HEAT.rise) : Math.max(target, h - dt / HEAT.fade);
+      if (d.heat !== target) changing = true;
+    }
+    return changing;
+  }
+  function heatLoop(now) {
+    const dt = heatLast ? Math.min(now - heatLast, 100) : 16;
+    heatLast = now;
+    const changing = stepHeat(dt);
+    if (!simActive) draw();   // while the simulation runs, its own ticks draw
+    // keep going while heat is easing, or while marks move under a resting cursor
+    heatFrame = changing || (pointer && simActive) ? requestAnimationFrame(heatLoop) : 0;
+    if (!heatFrame) heatLast = 0;
+  }
+  function warm() {
+    if (reduceMotion) { stepHeat(0); draw(); return; }   // no easing: heat jumps to its target
+    if (!heatFrame) heatFrame = requestAnimationFrame(heatLoop);
   }
 
   function hullOf(key) {
@@ -316,7 +417,7 @@
   }
 
   function label(text, x, y, size, weight, color) {
-    ctx.font = `${weight} ${size}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
+    setFont(weight, size); text = text.toUpperCase();
     ctx.textAlign = "center"; ctx.textBaseline = "bottom";
     ctx.lineWidth = 4; ctx.strokeStyle = C.bg; ctx.lineJoin = "round";
     ctx.strokeText(text, x, y); ctx.fillStyle = color; ctx.fillText(text, x, y);
@@ -325,7 +426,7 @@
   function draw() {
     ctx.clearRect(0, 0, W, H);
     const nodes = sim.nodes();
-    const highlighting = !!(state.selected || state.query);
+    const hl = highlighting();
 
     // group circles: outlines only, so the marks carry all the color.
     // Groups are a little darker than their clusters; missing treatment is dashed.
@@ -346,20 +447,31 @@
     }
     if (matrix) drawMatrixFrame();
 
-    // marks
+    // blooms under hot marks only: matches of a selection, and marks near the cursor
+    ctx.globalCompositeOperation = "lighten";
     for (const d of nodes) {
-      const on = !highlighting || matches(d);
-      ctx.globalAlpha = on ? 1 : 0.1;
+      const glow = hl && matches(d) ? 1 : d.heat || 0, color = d.source !== "gap" && C.tt[d.ttCat];
+      if (glow < 0.02 || !color) continue;
+      const s = bloomSprite(color, d.r);
+      ctx.globalAlpha = glow;
+      ctx.drawImage(s, d.x - s.half, d.y - s.half, s.half * 2, s.half * 2);
+    }
+    ctx.globalCompositeOperation = "source-over";
+
+    // marks: flat, dimmed at rest, full where hot
+    for (const d of nodes) {
+      const base = !hl ? HEAT.rest : matches(d) ? 1 : HEAT.dim;
+      ctx.globalAlpha = base + (1 - base) * (d.heat || 0);
       const shape = SHAPES[d.family] || "circle";
       if (d.source === "gap") {
         shapePath(ctx, shape, d.x, d.y, d.r);
-        ctx.setLineDash([2.5, 2]); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.3; ctx.stroke(); ctx.setLineDash([]);
+        ctx.setLineDash([2.5, 2]); ctx.strokeStyle = C.outline; ctx.lineWidth = 1.3; ctx.stroke(); ctx.setLineDash([]);
       } else {
         shapePath(ctx, shape, d.x, d.y, d.r);
         ctx.fillStyle = C.tt[d.ttCat] || C.muted; ctx.fill();
         if (d.source === "bottom-up") {
           ctx.beginPath(); ctx.arc(d.x, d.y, d.r * 1.55 + 2, 0, Math.PI * 2);
-          ctx.strokeStyle = C.ink; ctx.lineWidth = 1.2; ctx.stroke();
+          ctx.strokeStyle = C.muted; ctx.lineWidth = 1; ctx.stroke();
         }
       }
     }
@@ -415,14 +527,14 @@
       const x0 = it.side === "left" ? it.ax - bw : it.ax;
       ctx.fillStyle = C.bg; ctx.fillRect(x0, it.y0, bw, it.bh);
       const hot = focus && focus.leaf === it.key;
-      ctx.font = font(hot ? 700 : 500, LABEL.size); ctx.fillStyle = hot ? C.ink : C.muted;
+      setFont(hot ? 500 : 400, LABEL.size); ctx.fillStyle = hot ? C.hi : C.muted;
       ctx.textBaseline = "top"; ctx.textAlign = it.side === "left" ? "right" : "left";
       const tx = it.side === "left" ? it.ax - LABEL.padX : it.ax + LABEL.padX;
       lines.forEach((ln, i) => ctx.fillText(ln, tx, it.y0 + LABEL.padY + i * LABEL.line + 1));
     });
 
     // group titles above their circles, clear of the callout columns
-    parents.forEach(P => { if (P.hull) label(P.label, P.x, P.top + SLOT_TITLE_H - 8, 15, 700, C.ink); });
+    parents.forEach(P => { if (P.hull) label(P.label, P.x, P.top + SLOT_TITLE_H - 8, 11, 500, C.ink); });
   }
 
   function drawMatrixFrame() {
@@ -431,21 +543,21 @@
     cols.forEach((c, j) => {
       const x = left + cw * j;
       ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, top + ch * rows.length); ctx.stroke();
-      label(c === "None" ? "No treatment" : c, x + cw / 2, top - 10, 13, 700, c === "None" ? C.muted : C.tt[c]);
+      label(c === "None" ? "No treatment" : c, x + cw / 2, top - 10, 10.5, 500, c === "None" ? C.muted : C.tt[c]);
     });
     rows.forEach((r, i) => {
       const y = top + ch * i;
       ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(left + cw * cols.length, y); ctx.stroke();
-      ctx.font = `700 13px "Helvetica Neue", Helvetica, Arial, sans-serif`; ctx.textAlign = "right"; ctx.textBaseline = "middle";
-      ctx.fillStyle = C.ink; ctx.fillText(r, left - 30, y + ch / 2);
+      setFont(500, 10.5); ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillStyle = C.ink; ctx.fillText(r.toUpperCase(), left - 30, y + ch / 2);
       shapePath(ctx, SHAPES[r], left - 15, y + ch / 2, 6); ctx.fillStyle = C.ink; ctx.fill();
     });
     // empty cells are the story: mark them
     const filled = new Set(sim.nodes().map(d => d.leaf));
     rows.forEach((r, i) => cols.forEach((c, j) => {
       if (!filled.has(`${r}|${c}`)) {
-        ctx.font = `400 12px "Helvetica Neue", Helvetica, Arial, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillStyle = C.muted; ctx.fillText("no data", left + cw * (j + 0.5), top + ch * (i + 0.5));
+        setFont(400, 10.5); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillStyle = C.grey; ctx.fillText("NO DATA", left + cw * (j + 0.5), top + ch * (i + 0.5));
       }
     }));
   }
@@ -475,7 +587,7 @@
     else if (shape === "square") s = `<rect x="${h - r * 0.9}" y="${h - r * 0.9}" width="${r * 1.8}" height="${r * 1.8}"/>`;
     else s = `<polygon points="${h},${h - r * 1.2} ${h + r * 1.05},${h + r * 0.62} ${h - r * 1.05},${h + r * 0.62}"/>`;
     const paint = dashed ? `fill="none" stroke="${color}" stroke-dasharray="2 1.5"` : `fill="${color}"`;
-    const ringEl = ring ? `<circle cx="${h}" cy="${h}" r="${h - 0.7}" fill="none" stroke="${C.ink}" stroke-width="1"/>` : "";
+    const ringEl = ring ? `<circle cx="${h}" cy="${h}" r="${h - 0.7}" fill="none" stroke="${C.muted}" stroke-width="1"/>` : "";
     return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><g ${paint}>${s}</g>${ringEl}</svg>`;
   };
   const count = pred => all.filter(pred).length;
@@ -483,13 +595,30 @@
   function chip(text, pressed, icon, n, onClick, extraClass = "") {
     const b = document.createElement("button");
     b.className = "chip " + extraClass;
+    b.dataset.focus = "chip:" + text;
     b.setAttribute("aria-pressed", pressed);
     b.innerHTML = `${icon || ""}<span>${text}</span>${n != null ? `<span class="count">${n}</span>` : ""}`;
     b.addEventListener("click", onClick);
     return b;
   }
 
+  // shorter chip labels for long subcategory names; the full name is the chip's tooltip
+  const SHORT = {
+    "Heavy metals and metalloids": "Metals",
+    "Hydrocarbons and industrial organics": "Hydrocarbons",
+    "Inorganic ions and salts": "Ions and salts",
+    "PFAS forever chemicals": "PFAS",
+    "Dissolved solids and salinity": "Dissolved solids",
+    "Suspended solids and turbidity": "Suspended solids",
+    "Nutrients and algal bloom drivers": "Nutrients",
+    "Sewage and organic load": "Organic load",
+    "Microbes and pathogens": "Microbes",
+  };
+  const CARET = `<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3.5 1.5 7 5l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>`;
+
   function buildControls() {
+    // controls are rebuilt on every change; keep keyboard focus on the control that was used
+    const refocus = document.activeElement?.dataset?.focus;
     const views = document.getElementById("views"); views.innerHTML = "";
     VIEWS.forEach(v => {
       const b = document.createElement("button");
@@ -499,34 +628,72 @@
     });
     document.getElementById("thresholdWrap").hidden = state.view !== "coverage";
 
+    // families toggle as filters; the caret beside each opens its subcategory chips, one family at a time
     const fam = document.getElementById("families"); fam.innerHTML = "";
     FAMILIES.forEach(f => {
-      const wrap = document.createElement("div"); wrap.className = "family";
-      wrap.appendChild(chip(f, state.families.has(f), svgShape(SHAPES[f], C.ink, 13), count(d => d.family === f), () => {
+      const open = state.openFamily === f, id = "subs-" + f.toLowerCase();
+      const row = document.createElement("div"); row.className = "family";
+      row.appendChild(chip(f, state.families.has(f), svgShape(SHAPES[f], C.ink, 13), count(d => d.family === f), () => {
         toggle(state.families, f); buildControls(); layout(0.5);
       }));
-      const subs = document.createElement("div"); subs.className = "subs";
-      [...SUBS[f]].sort().forEach(s => subs.appendChild(chip(s, state.subs.has(s), null, count(d => d.sub === s), () => {
-        toggle(state.subs, s); buildControls(); layout(0.5);
-      })));
-      wrap.appendChild(subs); fam.appendChild(wrap);
+      const caret = document.createElement("button");
+      caret.className = "caret"; caret.innerHTML = CARET; caret.dataset.focus = "caret:" + f;
+      caret.setAttribute("aria-expanded", open); caret.setAttribute("aria-controls", id);
+      caret.setAttribute("aria-label", `${f} subcategories`);
+      caret.addEventListener("click", () => { state.openFamily = open ? null : f; state.scaleOpen = false; buildControls(); });
+      row.appendChild(caret);
+      fam.appendChild(row);
+      if (!open) return;
+      const subs = document.createElement("div"); subs.className = "subs"; subs.id = id;
+      [...SUBS[f]].sort().forEach(s => {
+        const b = chip(SHORT[s] || s, state.subs.has(s), null, count(d => d.sub === s), () => {
+          toggle(state.subs, s); buildControls(); layout(0.5);
+        });
+        if (SHORT[s]) b.title = s;
+        subs.appendChild(b);
+      });
+      fam.appendChild(subs);
     });
 
+    // treatment legend, along the bottom of the field: clicking an item highlights that treatment,
+    // clicking it again (or Escape) clears the highlight
     const tt = document.getElementById("treatments"); tt.innerHTML = "";
-    TT_CATS.forEach(t => tt.appendChild(chip(t, state.tt.has(t), svgShape("circle", C.tt[t], 13), count(d => d.ttCat === t), () => {
-      toggle(state.tt, t); buildControls(); layout(0.5);
-    })));
+    TT_CATS.forEach(t => {
+      const focused = state.focusTT === t;
+      const b = document.createElement("button");
+      b.className = "lg"; b.dataset.focus = "focus:" + t; b.setAttribute("aria-pressed", focused);
+      b.title = `Highlight ${t.toLowerCase()} treatments`;
+      b.innerHTML = `<i style="background:${C.tt[t]}"></i>${t}<span class="count">${count(d => d.ttCat === t)}</span>`;
+      b.addEventListener("click", () => { state.focusTT = focused ? null : t; buildControls(); draw(); });
+      tt.appendChild(b);
+    });
+    tt.classList.toggle("focusing", !!state.focusTT);
 
+    // Scale collapses to its header, which summarizes what is shown
     const sc = document.getElementById("scales"); sc.innerHTML = "";
+    sc.hidden = !state.scaleOpen;
+    scaleToggle.setAttribute("aria-expanded", state.scaleOpen);
+    const shownScales = SOURCES.filter(s => state.sources.has(s.key)).length;
+    document.getElementById("scaleSummary").textContent = shownScales === SOURCES.length ? "All shown" : `${shownScales} of ${SOURCES.length} shown`;
     SOURCES.forEach(s => {
-      const icon = s.key === "bottom-up" ? svgShape("circle", C.muted, 14, true) : s.key === "gap" ? svgShape("circle", C.ink, 13, false, true) : svgShape("circle", C.muted, 13);
-      const b = chip(s.label, state.sources.has(s.key), icon, count(d => d.source === s.key), () => {
+      const icon = s.key === "bottom-up" ? svgShape("circle", C.muted, 14, true) : s.key === "gap" ? svgShape("circle", C.outline, 13, false, true) : svgShape("circle", C.muted, 13);
+      const n = count(d => d.source === s.key);
+      const b = chip(s.label, state.sources.has(s.key), icon, n, () => {
+        if (!n) return;   // nothing to show or hide yet
         toggle(state.sources, s.key); buildControls(); layout(0.5);
       });
-      b.title = s.note; sc.appendChild(b);
+      b.title = s.note;
+      // a scale with no records yet stays listed, greyed out; aria-disabled rather than disabled,
+      // so its tooltip still shows on hover
+      if (!n) { b.classList.add("empty"); b.setAttribute("aria-disabled", "true"); b.title = `No data yet: ${s.note}`; }
+      sc.appendChild(b);
     });
+    if (refocus) document.querySelector(`[data-focus="${CSS.escape(refocus)}"]`)?.focus();
   }
   const toggle = (set, k) => (set.has(k) ? set.delete(k) : set.add(k));
+  const scaleToggle = document.getElementById("scaleToggle");
+  scaleToggle.innerHTML += CARET;
+  scaleToggle.addEventListener("click", () => { state.scaleOpen = !state.scaleOpen; if (state.scaleOpen) state.openFamily = null; buildControls(); });
 
   const thr = document.getElementById("threshold");
   thr.addEventListener("input", () => {
@@ -540,6 +707,7 @@
   const tip = document.getElementById("tip");
   const pct = v => (v == null ? "removal not reported" : `${Math.round(v)}% median removal`);
 
+  const TIP_GAP = 40;   // px between cursor and tooltip; more than HEAT.radius, so the heated marks stay visible
   function pick(ev) {
     const b = canvas.getBoundingClientRect();
     const x = ev.clientX - b.left, y = ev.clientY - b.top;
@@ -548,20 +716,30 @@
   }
   canvas.addEventListener("mousemove", ev => {
     const { d, x, y } = pick(ev);
+    pointer = { x, y };
     state.hover = d || null;
     canvas.style.cursor = d ? "pointer" : "default";
     if (d) {
       const what = d.source === "gap" ? "Not measured in IWTT" : d.source === "bottom-up" ? `${d.tt} (grassroots)` : `${d.tt}<br>${pct(d.removal)}`;
       tip.innerHTML = `<b>${d.pollutant}</b>${what}`;
       tip.hidden = false;
-      const tx = Math.min(x + 14, W - 270), ty = Math.max(y - 46, 6);
+      // keep the tooltip clear of the hover radius: TIP_GAP px right of the cursor, or left of it near
+      // the visible right edge; vertically centered on the cursor, inside the visible area
+      const tw = tip.offsetWidth, th = tip.offsetHeight;
+      const left = scroller.scrollLeft, right = left + scroller.clientWidth, top = scroller.scrollTop, bottom = top + scroller.clientHeight;
+      const tx = x + TIP_GAP + tw <= right - 6 ? x + TIP_GAP : Math.max(left + 6, x - TIP_GAP - tw);
+      const ty = Math.min(Math.max(y - th / 2, top + 6), bottom - th - 6);
       tip.style.left = tx + "px"; tip.style.top = ty + "px";
     } else tip.hidden = true;
-    if (sim.alpha() < sim.alphaMin() || reduceMotion) draw();
+    warm();
   });
-  canvas.addEventListener("mouseleave", () => { tip.hidden = true; state.hover = null; draw(); });
+  canvas.addEventListener("mouseleave", () => { tip.hidden = true; state.hover = null; pointer = null; warm(); });
   canvas.addEventListener("click", ev => { const { d } = pick(ev); select(d || null); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") select(null); });
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    if (state.focusTT) { state.focusTT = null; buildControls(); }
+    select(null);
+  });
   document.getElementById("close").addEventListener("click", () => select(null));
 
   // ------------------------------------------------------------ drawer
@@ -615,7 +793,7 @@
 
     if (siblings.length) {
       html += `<section><h4>Every recorded treatment for ${esc(d.pollutant)}</h4><ul class="alts">${siblings.map(s => `
-        <li><span class="dot" style="background:${C.tt[s.ttCat] || "transparent"};${s.source === "gap" ? `border:1px dashed ${C.ink}` : ""}"></span>
+        <li><span class="dot" style="background:${C.tt[s.ttCat] || "transparent"};${s.source === "gap" ? `border:1px dashed ${C.outline}` : ""}"></span>
         <button data-id="${esc(s.id)}">${esc(s.tt || "Not measured")}${s.source === "bottom-up" ? " (grassroots)" : ""}</button>
         <span>${s.removal == null ? "" : Math.round(s.removal) + "%"}</span></li>`).join("")}</ul></section>`;
     }

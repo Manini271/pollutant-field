@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pollutant Field</title>
+<link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -29,13 +30,8 @@
     </section>
 
     <section class="group">
-      <h2>Treatment <span class="hint">color</span></h2>
-      <div class="chips" id="treatments"></div>
-    </section>
-
-    <section class="group">
-      <h2>Scale</h2>
-      <div class="chips" id="scales"></div>
+      <h2><button class="disclose" id="scaleToggle" aria-expanded="false" aria-controls="scales">Scale <span class="hint" id="scaleSummary"></span></button></h2>
+      <div class="chips" id="scales" hidden></div>
     </section>
 
     <section class="group">
@@ -44,6 +40,8 @@
         <input type="search" id="search" placeholder="arsenic, PFAS, ammonia" autocomplete="off">
       </label>
     </section>
+
+    <p class="credit">Data: EPA Industrial Wastewater Treatment Technology Database (IWTT)</p>
   </aside>
 
   <main class="field" id="field">
@@ -51,7 +49,10 @@
       <canvas id="canvas" aria-label="Pollutant and treatment field" role="img"></canvas>
       <div class="tip" id="tip" hidden></div>
     </div>
-    <p class="status" id="status" aria-live="polite"></p>
+    <footer class="foot">
+      <p class="status" id="status" aria-live="polite"></p>
+      <div class="legend" id="treatments" role="group" aria-label="Treatment color: click to highlight"></div>
+    </footer>
   </main>
 
   <aside class="drawer" id="drawer" aria-label="Details" hidden>
